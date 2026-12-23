@@ -25,6 +25,7 @@ export const AccordionItem = memo(function AccordionItem({
       <button
         type="button"
         className={styles.accordionHeader}
+        aria-expanded={open}
         onClick={onToggle}
       >
         <span className={styles.accordionLeftGroup}>
