@@ -5,10 +5,14 @@ import * as styles from './QueryErrorFallback.css';
 interface Props {
   message: string;
   onRetry: () => void;
-  isRetrying: boolean;
+  isRetrying?: boolean;
 }
 
-export function QueryErrorFallback({ message, onRetry, isRetrying }: Props) {
+export function QueryErrorFallback({
+  message,
+  onRetry,
+  isRetrying = false,
+}: Props) {
   return (
     <div role="alert" className={styles.container}>
       <p className={styles.message}>{message}</p>
