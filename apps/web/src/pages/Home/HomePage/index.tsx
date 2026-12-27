@@ -3,8 +3,12 @@ import { Header } from '@azit/design-system/header';
 // import { BellIcon } from '@azit/design-system/icon';
 import { BellIcon } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
+import { type ComponentProps, useCallback, useEffect, useState } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
 
@@ -24,6 +28,8 @@ import { userQueries } from '@/entities/User/api/queries';
 
 import { scrollContainer } from '@/shared/styles/container.css';
 import { logo } from '@/shared/styles/logo.css';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
+import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
 import { BottomNavigation } from '@/shared/ui/navigation/BottomNavigation';
 import { toastSuccess, toastError } from '@/shared/ui/toast';
@@ -33,22 +39,73 @@ import * as scheduleListStyles from './index.css';
 export function HomePage() {
   const { push } = useFlow();
 
-  // const handleClick = () => {
-  //   push('HomeNotificationPage', {});
-  // };
+  return (
+    <AppScreen>
+      <AppLayout>
+        <Header
+          sticky
+          left={<h1 className={logo}>AZIT</h1>}
+          right={
+            <button
+              type="button"
+              aria-label="알림"
+              onClick={() => {
+                push('HomeNotificationPage', {});
+              }}
+            >
+              <BellIcon size={24} color="default" />
+            </button>
+          }
+        />
+        <div className={scrollContainer}>
+          <ScheduleSectionLayout
+            topSection={
+              <AsyncBoundary
+                suspenseFallback={
+                  <ScheduleAttendanceSection
+                    checkInStatus={undefined}
+                    isCheckInStatusPending
+                    canCheckIn={false}
+                    onCheckIn={() => {}}
+                  />
+                }
+                errorFallback={({ reset }) => (
+                  <QueryErrorFallback
+                    message="출석 정보를 불러오지 못했어요"
+                    onRetry={reset}
+                  />
+                )}
+              >
+                <HomeAttendance />
+              </AsyncBoundary>
+            }
+            scheduleTitle="내 일정"
+            scheduleContent={
+              <AsyncBoundary
+                suspenseFallback={
+                  <ScheduleList items={[]} emptyState={null} isLoading />
+                }
+                errorFallback={({ reset }) => (
+                  <QueryErrorFallback
+                    message="일정을 불러오지 못했어요"
+                    onRetry={reset}
+                  />
+                )}
+              >
+                <HomeScheduleList />
+              </AsyncBoundary>
+            }
+          />
+        </div>
+      </AppLayout>
+      <BottomNavigation activeTab="home" />
+    </AppScreen>
+  );
+}
 
+function HomeAttendance() {
   const queryClient = useQueryClient();
-
-  const { data: myCrewsData } = useQuery(userQueries.myCrewsQuery());
-  const crewId =
-    myCrewsData?.find((c) => c.memberStatus === 'JOINED')?.crewId ?? 0;
-
-  const { data: scheduleList = [], isLoading } = useQuery({
-    ...scheduleQueries.getMemberScheduleListQuery(),
-    enabled: crewId > 0,
-  });
-
-  const { data: checkInStatus, isPending: isCheckInStatusPending } = useQuery(
+  const { data: checkInStatus } = useSuspenseQuery(
     scheduleQueries.getScheduleCheckInStatusQuery()
   );
 
@@ -128,99 +185,93 @@ export function HomePage() {
   }, [latitude, longitude, isAvailableTime, todayInfo]);
 
   return (
-    <AppScreen>
-      <AppLayout>
-        <Header
-          sticky
-          left={<h1 className={logo}>AZIT</h1>}
-          right={
-            <button
-              type="button"
-              aria-label="알림"
-              onClick={() => {
-                push('HomeNotificationPage', {});
-              }}
-            >
-              <BellIcon size={24} color="default" />
-            </button>
+    <ScheduleAttendanceSection
+      checkInStatus={checkInStatus}
+      isCheckInStatusPending={false}
+      canCheckIn={canCheckIn}
+      onCheckIn={handleCheckIn}
+    />
+  );
+}
+
+function HomeScheduleList() {
+  const { data: myCrews } = useSuspenseQuery(userQueries.myCrewsQuery());
+  const joinedCrews = myCrews.filter((c) => c.memberStatus === 'JOINED');
+
+  if (joinedCrews.length === 0) {
+    return <HomeScheduleListView items={[]} joinedCrews={joinedCrews} />;
+  }
+  return <HomeMemberScheduleList joinedCrews={joinedCrews} />;
+}
+
+type JoinedCrews = ReturnType<
+  NonNullable<ReturnType<typeof userQueries.myCrewsQuery>['select']>
+>;
+
+function HomeMemberScheduleList({ joinedCrews }: { joinedCrews: JoinedCrews }) {
+  const { data: scheduleList } = useSuspenseQuery(
+    scheduleQueries.getMemberScheduleListQuery()
+  );
+  return (
+    <HomeScheduleListView items={scheduleList} joinedCrews={joinedCrews} />
+  );
+}
+
+function HomeScheduleListView({
+  items,
+  joinedCrews,
+}: {
+  items: ComponentProps<typeof ScheduleList>['items'];
+  joinedCrews: JoinedCrews;
+}) {
+  const { push } = useFlow();
+
+  return (
+    <ScheduleList
+      items={items}
+      onSelect={async (item) => {
+        try {
+          if (!item.meetingAt) return;
+          for (const crew of joinedCrews) {
+            const { result: items = [] } = await getScheduleList(crew.crewId, {
+              date: item.meetingAt.slice(0, 10),
+            });
+            if (
+              items.some((schedule) => schedule.scheduleId === item.scheduleId)
+            ) {
+              push('ScheduleDetailPage', {
+                id: item.scheduleId,
+                crewId: crew.crewId,
+              });
+              return;
+            }
           }
-        />
-        <div className={scrollContainer}>
-          <ScheduleSectionLayout
-            topSection={
-              <ScheduleAttendanceSection
-                checkInStatus={checkInStatus}
-                isCheckInStatusPending={isCheckInStatusPending}
-                canCheckIn={canCheckIn}
-                onCheckIn={handleCheckIn}
-              />
-            }
-            scheduleTitle="내 일정"
-            scheduleContent={
-              <ScheduleList
-                items={scheduleList}
-                onSelect={async (item) => {
-                  try {
-                    const crews = myCrewsData ?? [];
-                    if (!item.meetingAt) return;
-                    for (const crew of crews.filter(
-                      (crew) => crew.memberStatus === 'JOINED'
-                    )) {
-                      const { result: items = [] } = await getScheduleList(
-                        crew.crewId,
-                        {
-                          date: item.meetingAt.slice(0, 10),
-                        }
-                      );
-                      if (
-                        items.some(
-                          (schedule) => schedule.scheduleId === item.scheduleId
-                        )
-                      ) {
-                        push('ScheduleDetailPage', {
-                          id: item.scheduleId,
-                          crewId: crew.crewId,
-                        });
-                        return;
-                      }
-                    }
-                    toastError('일정의 크루 정보를 찾을 수 없습니다.');
-                  } catch {
-                    toastError(
-                      '일정 정보를 불러오지 못했습니다. 다시 시도해주세요.'
-                    );
-                  }
-                }}
-                emptyState={
-                  <div className={scheduleListStyles.emptyContainer}>
-                    <img
-                      src="/icons/calendar.svg"
-                      width={64}
-                      height={64}
-                      alt="calendar"
-                    />
-                    <p className={scheduleListStyles.emptyText}>
-                      일정 탭에서 일정을 추가해보세요!
-                    </p>
-                    <Button
-                      size="medium"
-                      state="outline"
-                      onClick={() =>
-                        push('SchedulePage', {}, { animate: false })
-                      }
-                      className={scheduleListStyles.addScheduleButton}
-                    >
-                      일정 추가하기
-                    </Button>
-                  </div>
-                }
-                isLoading={isLoading}
-              />
-            }
+          toastError('일정의 크루 정보를 찾을 수 없습니다.');
+        } catch {
+          toastError('일정 정보를 불러오지 못했습니다. 다시 시도해주세요.');
+        }
+      }}
+      emptyState={
+        <div className={scheduleListStyles.emptyContainer}>
+          <img
+            src="/icons/calendar.svg"
+            width={64}
+            height={64}
+            alt="calendar"
           />
+          <p className={scheduleListStyles.emptyText}>
+            일정 탭에서 일정을 추가해보세요!
+          </p>
+          <Button
+            size="medium"
+            state="outline"
+            onClick={() => push('SchedulePage', {}, { animate: false })}
+            className={scheduleListStyles.addScheduleButton}
+          >
+            일정 추가하기
+          </Button>
         </div>
-      </AppLayout>
-      <BottomNavigation activeTab="home" />
-    </AppScreen>
+      }
+    />
   );
 }
