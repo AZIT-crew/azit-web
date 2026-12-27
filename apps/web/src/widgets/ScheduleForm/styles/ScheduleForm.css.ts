@@ -12,7 +12,7 @@ export const topGroup = style({
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
-  gap: 16,
+  gap: 12,
 });
 
 export const dateTimeGroup = style({
@@ -74,10 +74,10 @@ export const fakeInputContainer = style({
   alignItems: 'center',
   width: '100%',
   minHeight: 48,
-  gap: 10,
+  gap: 6,
   borderRadius: 12,
   border: `0.5px solid ${vars.colors.gray20}`,
-  padding: '10px 16px',
+  padding: '10px 12px',
   backgroundColor: vars.colors.white,
   cursor: 'pointer',
   color: vars.colors.gray40,
@@ -330,6 +330,16 @@ export const accordionHeader = style({
   width: '100%',
   textAlign: 'left',
   WebkitTapHighlightColor: 'transparent',
+  selectors: {
+    // 시안: 상단 입력 영역과 첫 항목 사이 간격은 form gap(28px)만 사용
+    [`${accordionItem}:first-child > &`]: {
+      paddingTop: 0,
+    },
+    // 시안: 펼친 항목의 헤더와 콘텐츠 사이 간격 12px
+    '&[aria-expanded="true"]': {
+      paddingBottom: 12,
+    },
+  },
 });
 
 export const accordionLeftGroup = style({
@@ -349,7 +359,7 @@ export const accordionContent = style({
   display: 'flex',
   flexDirection: 'column',
   gap: 12,
-  paddingBottom: 16,
+  paddingBottom: 24,
 });
 
 export const accordionDivider = style({
