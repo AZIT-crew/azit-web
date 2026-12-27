@@ -36,7 +36,7 @@ export function SettingsPage() {
   const queryClient = useQueryClient();
   const [appVersion, setAppVersion] = useState<string>('');
   const [showLeaderError, setShowLeaderError] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const termsSubmittingRef = useRef(false);
   const accountSubmittingRef = useRef(false);
 
@@ -63,14 +63,14 @@ export function SettingsPage() {
   });
   const withdrawMutation = useMutation({
     mutationFn: handleWithdraw,
-    onSuccess: () => setWithdrawOpen(false),
+    onSuccess: () => setIsWithdrawOpen(false),
     onError: (error) => {
       if (
         error instanceof BusinessError &&
         error.code === 'CANNOT_SERVICE_WITHDRAW_AS_LEADER'
       ) {
         setShowLeaderError(true);
-        setWithdrawOpen(false);
+        setIsWithdrawOpen(false);
       } else {
         toastError(
           error instanceof BusinessError
@@ -190,10 +190,10 @@ export function SettingsPage() {
                       </Fragment>
                     ))}
                     <AlertDialog
-                      open={withdrawOpen}
+                      open={isWithdrawOpen}
                       onOpenChange={(open) => {
                         if (!accountSubmittingRef.current)
-                          setWithdrawOpen(open);
+                          setIsWithdrawOpen(open);
                       }}
                       trigger={
                         <MenuItem

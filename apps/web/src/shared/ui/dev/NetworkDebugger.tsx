@@ -99,7 +99,7 @@ function HeadersTable({ headers }: { headers: Record<string, string> }) {
 }
 
 function LogItem({ entry }: { entry: NetworkLogEntry }) {
-  const [expanded, setExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [tab, setTab] = useState<Tab>('headers');
 
   const hasRequestHeaders =
@@ -114,7 +114,7 @@ function LogItem({ entry }: { entry: NetworkLogEntry }) {
     entry.errorMessage != null;
 
   return (
-    <div className={styles.logItem} onClick={() => setExpanded((v) => !v)}>
+    <div className={styles.logItem} onClick={() => setIsExpanded((v) => !v)}>
       <div className={styles.logRow}>
         <span className={getMethodClass(entry.method)}>{entry.method}</span>
         <span className={styles.logUrl} title={entry.url}>
@@ -128,7 +128,7 @@ function LogItem({ entry }: { entry: NetworkLogEntry }) {
         </span>
       </div>
 
-      {expanded && (
+      {isExpanded && (
         <div
           className={styles.expandedSection}
           onClick={(e) => e.stopPropagation()}
@@ -219,7 +219,7 @@ function LogItem({ entry }: { entry: NetworkLogEntry }) {
 }
 
 export function NetworkDebugger() {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [panelTab, setPanelTab] = useState<PanelTab>('network');
   const logs = useSyncExternalStore(
     networkLog.subscribe,
@@ -237,13 +237,13 @@ export function NetworkDebugger() {
     <>
       <button
         className={styles.fab}
-        onClick={() => setOpen(true)}
+        onClick={() => setIsOpen(true)}
         title="Dev Tools"
       >
         <span className={styles.fabIcon}>🔧</span>
       </button>
 
-      <BottomSheet isOpen={open} onClose={() => setOpen(false)}>
+      <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)}>
         <div className={styles.sheetHeader}>
           <div className={styles.panelTabs}>
             <button

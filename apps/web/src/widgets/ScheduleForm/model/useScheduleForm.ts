@@ -31,9 +31,9 @@ export function useScheduleForm(
   const [pendingPaceMin, setPendingPaceMin] = useState<number>(5);
   const [pendingPaceSec, setPendingPaceSec] = useState<number>(0);
   const [openSection, setOpenSection] = useState<string | null>(null);
-  const [distanceError, setDistanceError] = useState(false);
-  const [paceError, setPaceError] = useState(false);
-  const [participantsError, setParticipantsError] = useState(false);
+  const [hasDistanceError, setHasDistanceError] = useState(false);
+  const [hasPaceError, setHasPaceError] = useState(false);
+  const [hasParticipantsError, setHasParticipantsError] = useState(false);
 
   // ref 기반으로 안정적인 setValues
   const setValues = useCallback((next: Partial<ScheduleFormValues>) => {
@@ -140,7 +140,7 @@ export function useScheduleForm(
       const cleaned = raw.replace(/[^0-9]/g, '');
       const n = parseInt(cleaned, 10);
       const value = cleaned === '' || Number.isNaN(n) ? null : n;
-      setDistanceError(value !== null && value > DISTANCE_MAX);
+      setHasDistanceError(value !== null && value > DISTANCE_MAX);
       setValues({ distance: value });
     },
     [setValues]
@@ -151,7 +151,7 @@ export function useScheduleForm(
       const cleaned = raw.replace(/[^0-9]/g, '');
       const n = parseInt(cleaned, 10);
       const value = cleaned === '' || Number.isNaN(n) ? null : n;
-      setPaceError(value !== null && value > PACE_MAX);
+      setHasPaceError(value !== null && value > PACE_MAX);
       setValues({ pace: value });
     },
     [setValues]
@@ -177,7 +177,7 @@ export function useScheduleForm(
   const handlePaceConfirm = useCallback(
     (min: number, sec: number) => {
       const value = min + sec / 60;
-      setPaceError(value > PACE_MAX);
+      setHasPaceError(value > PACE_MAX);
       setValues({ pace: value });
       setIsPacePickerOpen(false);
     },
@@ -189,7 +189,7 @@ export function useScheduleForm(
       const cleaned = raw.replace(/[^0-9]/g, '');
       const n = parseInt(cleaned, 10);
       const value = cleaned === '' || Number.isNaN(n) ? null : n;
-      setParticipantsError(value !== null && value > PARTICIPANTS_MAX);
+      setHasParticipantsError(value !== null && value > PARTICIPANTS_MAX);
       setValues({ maxParticipants: value });
     },
     [setValues]
@@ -240,9 +240,9 @@ export function useScheduleForm(
     toggleParticipants,
     toggleDetail,
     // 유효성 에러
-    distanceError,
-    paceError,
-    participantsError,
+    hasDistanceError,
+    hasPaceError,
+    hasParticipantsError,
     // 시간 피커 pending
     pendingAmPm,
     setPendingAmPm,

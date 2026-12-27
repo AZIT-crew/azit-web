@@ -15,7 +15,7 @@ import * as styles from './index.css';
 export function LoginRedirectPage() {
   const { replace } = useFlow();
   const queryClient = useQueryClient();
-  const { isLoading, error, invalidAccess } = useKakaoCode({
+  const { isLoading, hasError, isInvalidAccess } = useKakaoCode({
     onLinkSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: userQueries.myProvidersKey(),
@@ -41,7 +41,7 @@ export function LoginRedirectPage() {
       );
     }
 
-    if (error) {
+    if (hasError) {
       return (
         <div className={styles.logoWrapper}>
           <img
@@ -55,7 +55,7 @@ export function LoginRedirectPage() {
       );
     }
 
-    if (invalidAccess) {
+    if (isInvalidAccess) {
       return (
         <div className={styles.logoWrapper}>
           <img

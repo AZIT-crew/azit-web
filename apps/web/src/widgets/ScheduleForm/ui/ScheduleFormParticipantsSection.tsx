@@ -7,7 +7,7 @@ import { AccordionItem } from '@/widgets/ScheduleForm/ui/AccordionItem';
 
 export interface ScheduleFormParticipantsSectionProps {
   maxParticipants: number | null;
-  participantsError: boolean;
+  hasParticipantsError: boolean;
   isParticipantsFilled: boolean;
   open: boolean;
   onToggle: () => void;
@@ -17,7 +17,7 @@ export interface ScheduleFormParticipantsSectionProps {
 export const ScheduleFormParticipantsSection = memo(
   function ScheduleFormParticipantsSection({
     maxParticipants,
-    participantsError,
+    hasParticipantsError,
     isParticipantsFilled,
     open,
     onToggle,
@@ -34,7 +34,7 @@ export const ScheduleFormParticipantsSection = memo(
         <div className={styles.unitInputFieldWrapper}>
           <div
             className={
-              participantsError
+              hasParticipantsError
                 ? styles.unitInputWrapperError
                 : styles.unitInputWrapper
             }
@@ -50,7 +50,7 @@ export const ScheduleFormParticipantsSection = memo(
             />
             <span className={styles.unitSuffix}>명</span>
           </div>
-          {participantsError && (
+          {hasParticipantsError && (
             <p className={styles.unitInputErrorMessage}>
               최대 값 : {PARTICIPANTS_MAX}
             </p>

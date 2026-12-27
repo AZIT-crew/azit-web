@@ -11,12 +11,14 @@ export interface KakaoPostcodeProps {
 }
 
 export function KakaoPostcode({ onComplete }: KakaoPostcodeProps) {
-  const { wrapRef, isLoading, error, retry } = useKakaoPostcode({ onComplete });
+  const { wrapRef, isLoading, hasError, retry } = useKakaoPostcode({
+    onComplete,
+  });
 
   return (
     <div className={styles.container}>
       {isLoading ? <p role="status">주소 검색을 불러오는 중이에요</p> : null}
-      {error ? (
+      {hasError ? (
         <QueryErrorFallback
           message="주소 검색을 불러오지 못했어요"
           onRetry={retry}

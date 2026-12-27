@@ -23,7 +23,7 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
   const stack = useStack();
   const queryClient = useQueryClient();
   const { isInitialized, accessToken, status, destination } = useAuthStore();
-  const [error, setError] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const redirectRef = useRef<ActivityName | null>(null);
   const currentActivity = (stack.activities.find(
@@ -55,7 +55,7 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isInitialized) {
-      setError(false);
+      setHasError(false);
       return;
     }
     if (loginCallback) {
@@ -64,14 +64,14 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
       return;
     }
     let cancelled = false;
-    setError(false);
+    setHasError(false);
     refreshSession().catch((failure: unknown) => {
       if (
         !cancelled &&
         !isAuthenticationError(failure) &&
         !(failure instanceof SessionChangedError)
       )
-        setError(true);
+        setHasError(true);
     });
     return () => {
       cancelled = true;
@@ -115,7 +115,7 @@ export function AuthInitializer({ children }: { children: ReactNode }) {
   )
     return <>{children}</>;
   if (!isInitialized)
-    return error ? (
+    return hasError ? (
       <QueryErrorFallback
         message="로그인 상태를 확인하지 못했어요"
         onRetry={() => setAttempt((value) => value + 1)}
