@@ -23,7 +23,6 @@ export const addressQueries = {
       queryFn: () => getDeliveryAddresses(),
       staleTime: 0,
       retry: false,
-      throwOnError: false,
     }),
 };
 

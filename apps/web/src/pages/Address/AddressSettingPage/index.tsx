@@ -4,7 +4,7 @@ import { Button } from '@azit/design-system/button';
 import { Header } from '@azit/design-system/header';
 import { PlusIcon } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
@@ -16,7 +16,10 @@ import {
 } from '@/features/Address/api/queries';
 import { AddressCard, AddressEmpty } from '@/features/Address/ui';
 
+import type { DeliveryAddressResult } from '@/entities/Address/model';
+
 import { useStack } from '@/shared/lib/stackflow/useStack';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
@@ -24,27 +27,23 @@ import { PageLoader } from '@/shared/ui/loading/PageLoader';
 
 import * as styles from './index.css';
 
+type Address = DeliveryAddressResult;
+type PendingAction = 'delete' | 'default' | null;
+
 export function AddressSettingPage() {
   const { push } = useFlow();
   const { pop } = useStack();
   const queryClient = useQueryClient();
   const deleteMutation = useDeleteAddress();
   const updateMutation = useUpdateAddress();
-  const query = useQuery(addressQueries.addressesQuery());
-  const addressList = query.data?.result ?? [];
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [action, setAction] = useState<'delete' | 'default' | null>(null);
+  const [action, setAction] = useState<PendingAction>(null);
   const submitting = useRef(false);
-  const selectedAddress =
-    addressList.find((item) => item.id === selectedId) ??
-    addressList.find((item) => item.isDefault);
-  const disabled = query.isError || query.isFetching || action !== null;
   const back = () => pop('Mypage');
   const register = () => push('AddressRegisterPage', {});
 
   const handleDelete = async () => {
-    if (deleteId === null || submitting.current || query.isError) return;
+    if (deleteId === null || submitting.current) return;
     submitting.current = true;
     setAction('delete');
     try {
@@ -57,8 +56,8 @@ export function AddressSettingPage() {
       setAction(null);
     }
   };
-  const handleComplete = async () => {
-    if (!selectedAddress || submitting.current || disabled) return;
+  const handleComplete = async (selectedAddress: Address) => {
+    if (submitting.current || action !== null) return;
     if (selectedAddress.isDefault) {
       back();
       return;
@@ -90,7 +89,7 @@ export function AddressSettingPage() {
             right={
               <button
                 onClick={register}
-                disabled={disabled}
+                disabled={action !== null}
                 type="button"
                 aria-label="배송지 등록하기"
               >
@@ -99,53 +98,24 @@ export function AddressSettingPage() {
             }
           />
         </div>
-        {query.isPending ? <PageLoader /> : null}
-        {query.isError ? (
-          <QueryErrorFallback
-            message="배송지를 불러오지 못했어요"
-            onRetry={() => {
-              void query.refetch();
+        <AsyncBoundary
+          suspenseFallback={<PageLoader />}
+          errorFallback={({ reset }) => (
+            <QueryErrorFallback
+              message="배송지를 불러오지 못했어요"
+              onRetry={reset}
+            />
+          )}
+        >
+          <AddressList
+            action={action}
+            onRegister={register}
+            onDelete={setDeleteId}
+            onComplete={(address) => {
+              void handleComplete(address);
             }}
-            isRetrying={query.isFetching}
           />
-        ) : null}
-        {addressList.length > 0 ? (
-          <>
-            <div className={styles.mainContainer}>
-              <div className={styles.addressListContainer}>
-                {addressList.map((address) => (
-                  <AddressCard
-                    key={address.id}
-                    address={address}
-                    handleDelete={setDeleteId}
-                    handleEdit={(id) => push('AddressEditPage', { id })}
-                    handleSetDefault={setSelectedId}
-                    isDefault={address.isDefault}
-                    isSelected={address.id === selectedAddress?.id}
-                    disabled={disabled}
-                  />
-                ))}
-              </div>
-            </div>
-            <div className={styles.footerButtonWrapper}>
-              <Button
-                state="active"
-                size="large"
-                onClick={() => {
-                  void handleComplete();
-                }}
-                disabled={disabled || !selectedAddress}
-                isLoading={action === 'default'}
-              >
-                배송지 변경 완료
-              </Button>
-            </div>
-          </>
-        ) : query.isSuccess ? (
-          <div className={styles.emptyStateWrapper}>
-            <AddressEmpty handleRegister={register} />
-          </div>
-        ) : null}
+        </AsyncBoundary>
         <AlertDialog
           title="배송지를 삭제할까요?"
           description="선택한 배송지가 목록에서 삭제돼요."
@@ -164,5 +134,70 @@ export function AddressSettingPage() {
         />
       </AppLayout>
     </AppScreen>
+  );
+}
+
+function AddressList({
+  action,
+  onRegister,
+  onDelete,
+  onComplete,
+}: {
+  action: PendingAction;
+  onRegister: () => void;
+  onDelete: (id: number) => void;
+  onComplete: (address: Address) => void;
+}) {
+  const { push } = useFlow();
+  const { data, isFetching } = useSuspenseQuery(
+    addressQueries.addressesQuery()
+  );
+  const addressList = data.result;
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedAddress =
+    addressList.find((item) => item.id === selectedId) ??
+    addressList.find((item) => item.isDefault);
+  const disabled = isFetching || action !== null;
+
+  if (addressList.length === 0) {
+    return (
+      <div className={styles.emptyStateWrapper}>
+        <AddressEmpty handleRegister={onRegister} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className={styles.mainContainer}>
+        <div className={styles.addressListContainer}>
+          {addressList.map((address) => (
+            <AddressCard
+              key={address.id}
+              address={address}
+              handleDelete={onDelete}
+              handleEdit={(id) => push('AddressEditPage', { id })}
+              handleSetDefault={setSelectedId}
+              isDefault={address.isDefault}
+              isSelected={address.id === selectedAddress?.id}
+              disabled={disabled}
+            />
+          ))}
+        </div>
+      </div>
+      <div className={styles.footerButtonWrapper}>
+        <Button
+          state="active"
+          size="large"
+          onClick={() => {
+            if (selectedAddress && !disabled) onComplete(selectedAddress);
+          }}
+          disabled={disabled || !selectedAddress}
+          isLoading={action === 'default'}
+        >
+          배송지 변경 완료
+        </Button>
+      </div>
+    </>
   );
 }
