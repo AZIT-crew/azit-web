@@ -1,7 +1,7 @@
 import { vars } from '@azit/design-system';
 import { Header } from '@azit/design-system/header';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
@@ -19,6 +19,7 @@ import { getMyCrews } from '@/entities/User/api/getMyCrews';
 import { userQueries } from '@/entities/User/api/queries';
 
 import { useStack } from '@/shared/lib/stackflow/useStack';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
@@ -30,15 +31,11 @@ export function HomeNotificationPage() {
   const { push } = useFlow();
   const { pop } = useStack();
   const queryClient = useQueryClient();
-  const query = useQuery({
-    ...notificationPreviewQueries.list(),
-    throwOnError: false,
-  });
   const openingRef = useRef(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
 
   const handleItemClick = async (item: NotificationItem) => {
-    if (openingRef.current || query.isError) return;
+    if (openingRef.current) return;
     const target = getNotificationTarget(item);
     if (!target) {
       toastError('알림의 이동 정보를 확인할 수 없어요.');
@@ -87,40 +84,56 @@ export function HomeNotificationPage() {
           center="알림"
         />
         <div className={styles.pageContainer}>
-          {query.isPending ? (
-            <p role="status" className={styles.message}>
-              알림을 불러오는 중이에요
-            </p>
-          ) : null}
-          {query.isError ? (
-            <QueryErrorFallback
-              message="알림을 불러오지 못했어요"
-              onRetry={() => {
-                void query.refetch();
-              }}
-              isRetrying={query.isFetching}
-            />
-          ) : null}
-          {query.data &&
-            (query.data.length === 0 ? (
-              query.isSuccess ? (
-                <div className={styles.emptyContainer}>
-                  <img src="/icons/bell.svg" width={64} height={64} alt="" />
-                  <p className={styles.emptyText}>
-                    새로운 소식을 기다려보세요!
-                  </p>
-                </div>
-              ) : null
-            ) : (
-              <NotificationList
-                items={query.data}
-                onItemClick={handleItemClick}
-                disabled={query.isError || openingId !== null}
-                openingId={openingId}
+          <AsyncBoundary
+            suspenseFallback={
+              <p role="status" className={styles.message}>
+                알림을 불러오는 중이에요
+              </p>
+            }
+            errorFallback={({ reset }) => (
+              <QueryErrorFallback
+                message="알림을 불러오지 못했어요"
+                onRetry={reset}
               />
-            ))}
+            )}
+          >
+            <HomeNotificationList
+              openingId={openingId}
+              onItemClick={handleItemClick}
+            />
+          </AsyncBoundary>
         </div>
       </AppLayout>
     </AppScreen>
+  );
+}
+
+function HomeNotificationList({
+  openingId,
+  onItemClick,
+}: {
+  openingId: string | null;
+  onItemClick: (item: NotificationItem) => void;
+}) {
+  const { data: notifications } = useSuspenseQuery(
+    notificationPreviewQueries.list()
+  );
+
+  if (notifications.length === 0) {
+    return (
+      <div className={styles.emptyContainer}>
+        <img src="/icons/bell.svg" width={64} height={64} alt="" />
+        <p className={styles.emptyText}>새로운 소식을 기다려보세요!</p>
+      </div>
+    );
+  }
+
+  return (
+    <NotificationList
+      items={notifications}
+      onItemClick={onItemClick}
+      disabled={openingId !== null}
+      openingId={openingId}
+    />
   );
 }

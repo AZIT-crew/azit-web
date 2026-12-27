@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "lint:strict": "eslint -c eslint.strict.config.js src",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "generate:api-types": "dotenv -e .env.local -e .env -- sh -c 'openapi-typescript \"${API_SWAGGER_URL:-https://dev-api.azitcrew.com/v3/api-docs}\" -o src/shared/api/apiTypes.ts'",

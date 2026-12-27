@@ -29,7 +29,7 @@ import { bridge } from '@/shared/lib/bridge';
 import { copyToClipboard } from '@/shared/lib/clipboard';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
-import { PageErrorFallback, QueryErrorFallback } from '@/shared/ui/error';
+import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
 import { PageLoader } from '@/shared/ui/loading/PageLoader';
 import { MenuSection } from '@/shared/ui/menu';
@@ -109,7 +109,8 @@ function CrewPageContent({ params }: { params?: { id?: string } }) {
     exitMutation.isPending ||
     reissueMutation.isPending;
 
-  if (!crew || crewsQuery.isError)
+  // 목록에 크루가 없으면(탈퇴·해산 직후 등) 최신 목록으로 다시 확인한다.
+  if (!crew)
     return (
       <AppScreen>
         <AppLayout>
@@ -296,9 +297,12 @@ export function CrewPage({ params }: { params?: { id?: string } }) {
   return (
     <AsyncBoundary
       suspenseFallback={<PageLoader />}
-      errorFallback={
-        <PageErrorFallback message="크루 정보를 불러오지 못했어요" />
-      }
+      errorFallback={({ reset }) => (
+        <QueryErrorFallback
+          message="크루 정보를 불러오지 못했어요"
+          onRetry={reset}
+        />
+      )}
     >
       <CrewPageContent params={params} />
     </AsyncBoundary>

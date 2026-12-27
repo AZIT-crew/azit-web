@@ -8,15 +8,12 @@ import {
   PlusIcon,
 } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import {
-  keepPreviousData,
-  useQuery,
-  useSuspenseQuery,
-} from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   type Dispatch,
   type SetStateAction,
   Suspense,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -43,6 +40,7 @@ import { formatDate } from '@/shared/lib/formatters';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import { scrollContainer } from '@/shared/styles/container.css';
 import type { RunType } from '@/shared/types/schedule';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { ScheduleCalendar } from '@/shared/ui/calendar/ui/ScheduleCalendar';
 import { ScheduleWeekCalendar } from '@/shared/ui/calendar/ui/ScheduleWeekCalendar';
 import {
@@ -80,7 +78,6 @@ function ScheduleCrewContent({
   isExpanded,
   setIsExpanded,
 }: ScheduleCrewContentProps) {
-  const { push } = useFlow();
   const yearMonth = formatDate(viewDate, 'YYYY-MM');
 
   // ref는 prop과 동기화 (이벤트 핸들러 클로저에서 사용)
@@ -101,23 +98,15 @@ function ScheduleCrewContent({
   const rafId = useRef(0);
   const pendingH = useRef(0);
 
-  const listQuery = useQuery({
-    ...scheduleQueries.getScheduleListQuery(crewId, {
-      runType: activeFilter,
-      yearMonth: searchDate.split('-').length === 2 ? searchDate : undefined,
-      date: searchDate.split('-').length === 3 ? searchDate : undefined,
-    }),
-    placeholderData: keepPreviousData,
-    throwOnError: false,
-  });
-  const scheduleList = listQuery.data ?? [];
-
-  const calendarQuery = useQuery({
-    ...scheduleQueries.getScheduleCalendarQuery(crewId, { yearMonth }),
-    placeholderData: keepPreviousData,
-    throwOnError: false,
-  });
-  const scheduleCalendarList = calendarQuery.data ?? [];
+  // 월 이동 중에는 이전 달력을 유지한 채 다음 달 데이터를 불러온다.
+  const deferredYearMonth = useDeferredValue(yearMonth);
+  const { data: scheduleCalendarList, isFetching: isCalendarFetching } =
+    useSuspenseQuery(
+      scheduleQueries.getScheduleCalendarQuery(crewId, {
+        yearMonth: deferredYearMonth,
+      })
+    );
+  const isCalendarBusy = isCalendarFetching || yearMonth !== deferredYearMonth;
 
   // 달마다 주 수가 다르고 화면 크기에 따라 날짜 높이도 바뀐다.
   useLayoutEffect(() => {
@@ -362,7 +351,7 @@ function ScheduleCrewContent({
             <div
               ref={wrapperRef}
               className={styles.calendarWrapper}
-              aria-busy={calendarQuery.isFetching}
+              aria-busy={isCalendarBusy}
             >
               {/* 주간 캘린더: in-flow → wrapper 초기 높이 결정 */}
               <div
@@ -398,15 +387,6 @@ function ScheduleCrewContent({
                 />
               </div>
             </div>
-            {calendarQuery.isError && (
-              <QueryErrorFallback
-                message="달력 정보를 불러오지 못했어요"
-                onRetry={() => {
-                  void calendarQuery.refetch();
-                }}
-                isRetrying={calendarQuery.isFetching}
-              />
-            )}
           </div>
         }
         scheduleContent={
@@ -415,52 +395,78 @@ function ScheduleCrewContent({
               activeFilter={activeFilter}
               onFilterChange={setActiveFilter}
             />
-            {listQuery.isError ? (
-              <QueryErrorFallback
-                message="일정 목록을 불러오지 못했어요"
-                onRetry={() => {
-                  void listQuery.refetch();
-                }}
-                isRetrying={listQuery.isFetching}
-              />
-            ) : listQuery.isPending || listQuery.isPlaceholderData ? (
-              <div role="status" aria-label="일정 목록을 불러오는 중이에요">
-                <ScheduleListSkeleton />
-              </div>
-            ) : (
-              <ScheduleList
-                items={scheduleList}
+            <AsyncBoundary
+              key={`${crewId}-${activeFilter ?? 'ALL'}-${searchDate}`}
+              suspenseFallback={
+                <div role="status" aria-label="일정 목록을 불러오는 중이에요">
+                  <ScheduleListSkeleton />
+                </div>
+              }
+              errorFallback={({ reset }) => (
+                <QueryErrorFallback
+                  message="일정 목록을 불러오지 못했어요"
+                  onRetry={reset}
+                />
+              )}
+            >
+              <ScheduleListSection
                 crewId={crewId}
-                emptyState={
-                  <div className={styles.emptyContainer}>
-                    <img
-                      src="/icons/running-person.svg"
-                      alt=""
-                      width={64}
-                      height={64}
-                    />
-                    <p className={styles.emptyText}>등록된 일정이 없어요</p>
-                    <Button
-                      size="medium"
-                      onClick={() => {
-                        const params = {
-                          crewId,
-                          ...(selectedDate ? { date: selectedDate } : {}),
-                        };
-                        push('ScheduleCreatePage', params);
-                      }}
-                      className={styles.addScheduleButton}
-                    >
-                      일정 추가하기
-                    </Button>
-                  </div>
-                }
+                activeFilter={activeFilter}
+                searchDate={searchDate}
+                selectedDate={selectedDate}
               />
-            )}
+            </AsyncBoundary>
           </>
         }
       />
     </div>
+  );
+}
+
+function ScheduleListSection({
+  crewId,
+  activeFilter,
+  searchDate,
+  selectedDate,
+}: {
+  crewId: number;
+  activeFilter: RunType;
+  searchDate: string;
+  selectedDate: Date;
+}) {
+  const { push } = useFlow();
+  const { data: scheduleList } = useSuspenseQuery(
+    scheduleQueries.getScheduleListQuery(crewId, {
+      runType: activeFilter,
+      yearMonth: searchDate.split('-').length === 2 ? searchDate : undefined,
+      date: searchDate.split('-').length === 3 ? searchDate : undefined,
+    })
+  );
+
+  return (
+    <ScheduleList
+      items={scheduleList}
+      crewId={crewId}
+      emptyState={
+        <div className={styles.emptyContainer}>
+          <img src="/icons/running-person.svg" alt="" width={64} height={64} />
+          <p className={styles.emptyText}>등록된 일정이 없어요</p>
+          <Button
+            size="medium"
+            onClick={() => {
+              const params = {
+                crewId,
+                ...(selectedDate ? { date: selectedDate } : {}),
+              };
+              push('ScheduleCreatePage', params);
+            }}
+            className={styles.addScheduleButton}
+          >
+            일정 추가하기
+          </Button>
+        </div>
+      }
+    />
   );
 }
 
@@ -547,8 +553,15 @@ function SchedulePageContent({
         }
       />
       {hasCrews ? (
-        <Suspense
-          fallback={
+        <AsyncBoundary
+          key={crewId}
+          errorFallback={({ reset }) => (
+            <QueryErrorFallback
+              message="일정 정보를 불러오지 못했어요"
+              onRetry={reset}
+            />
+          )}
+          suspenseFallback={
             <div className={scrollContainer}>
               <ScheduleSectionLayout
                 topSection={
@@ -632,7 +645,7 @@ function SchedulePageContent({
             isExpanded={isExpanded}
             setIsExpanded={setIsExpanded}
           />
-        </Suspense>
+        </AsyncBoundary>
       ) : (
         <div className={scrollContainer}>
           <ScheduleSectionLayout

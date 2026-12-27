@@ -2,7 +2,11 @@ import { vars } from '@azit/design-system';
 import { AlertDialog } from '@azit/design-system/alert-dialog';
 import { Header } from '@azit/design-system/header';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
@@ -14,6 +18,8 @@ import { BusinessError } from '@/shared/api/apiHandler';
 import { useWithdraw } from '@/shared/auth/model';
 import { bridge } from '@/shared/lib/bridge';
 import { useAuthStore } from '@/shared/store/auth';
+import type { MenuGroup } from '@/shared/types/menu';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
@@ -28,11 +34,6 @@ export function SettingsPage() {
   const { logout } = useAuthStore();
   const { handleWithdraw } = useWithdraw();
   const queryClient = useQueryClient();
-  const termsQuery = useQuery({
-    ...userQueries.optionalTermsQuery(),
-    throwOnError: false,
-  });
-  const optionalTerms = termsQuery.data;
   const [appVersion, setAppVersion] = useState<string>('');
   const [showLeaderError, setShowLeaderError] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -48,9 +49,6 @@ export function SettingsPage() {
           queryKey: userQueries.crewNotificationsKey(),
         });
       }
-    },
-    onError: () => {
-      toastError('알림 설정 변경에 실패했습니다.');
     },
     onSettled: () => {
       termsSubmittingRef.current = false;
@@ -86,8 +84,7 @@ export function SettingsPage() {
     },
   });
   const updateOptionalTerms = (body: UpdateOptionalTermsRequest) => {
-    if (termsSubmittingRef.current || termsQuery.isError || !optionalTerms)
-      return;
+    if (termsSubmittingRef.current) return;
     termsSubmittingRef.current = true;
     termsMutation.mutate(body);
   };
@@ -99,10 +96,6 @@ export function SettingsPage() {
       .then(setAppVersion)
       .catch(() => {});
   }, []);
-
-  const marketingConsentDescription = optionalTerms?.marketing.changedAt
-    ? `[AZIT] 마케팅 정보 수신 ${optionalTerms.marketing.agreed ? '동의' : '거부'} ${optionalTerms.marketing.changedAt.slice(0, 10)}`
-    : undefined;
 
   const menu = getSettingsMenu({
     appVersion: appVersion ? `최신 버전(${appVersion})` : '',
@@ -116,13 +109,12 @@ export function SettingsPage() {
     onNavigateCrewNotification: () =>
       push('SettingsCrewNotificationPage', {}, { animate: true }),
     // TODO: OS 알림 권한이 꺼진 경우 이 토글을 강제 비활성화해야 함 (Native 브릿지에 권한 조회 메서드 추가 후 반영)
-    allNotificationEnabled: optionalTerms?.notification.agreed ?? false,
+    // 토글 값은 OptionalTermsMenuSection에서 서버 데이터로 채운다.
+    allNotificationEnabled: false,
     onToggleAllNotification: (checked) =>
       updateOptionalTerms({ notificationAgreed: checked }),
-    marketingConsentEnabled: optionalTerms?.marketing.agreed ?? false,
-    marketingConsentDescription,
-    consentDisabled:
-      termsMutation.isPending || termsQuery.isError || !optionalTerms,
+    marketingConsentEnabled: false,
+    consentDisabled: termsMutation.isPending,
     pendingConsent: termsMutation.isPending
       ? termsMutation.variables?.marketingAgreed != null
         ? 'marketing'
@@ -151,27 +143,25 @@ export function SettingsPage() {
               if (section.id === 'notification')
                 return (
                   <Fragment key={section.id}>
-                    <MenuSection
-                      section={{
-                        ...section,
-                        items: optionalTerms
-                          ? section.items
-                          : section.items.filter(
-                              (item) => item.type !== 'toggle'
-                            ),
-                      }}
-                    />
-                    {termsQuery.isError ? (
-                      <QueryErrorFallback
-                        message="알림 설정을 불러오지 못했어요"
-                        onRetry={() => {
-                          void termsQuery.refetch();
-                        }}
-                        isRetrying={termsQuery.isFetching}
-                      />
-                    ) : !optionalTerms ? (
-                      <p role="status">알림 설정을 불러오는 중이에요</p>
-                    ) : null}
+                    <AsyncBoundary
+                      suspenseFallback={
+                        <>
+                          <MenuSection section={withoutToggles(section)} />
+                          <p role="status">알림 설정을 불러오는 중이에요</p>
+                        </>
+                      }
+                      errorFallback={({ reset }) => (
+                        <>
+                          <MenuSection section={withoutToggles(section)} />
+                          <QueryErrorFallback
+                            message="알림 설정을 불러오지 못했어요"
+                            onRetry={reset}
+                          />
+                        </>
+                      )}
+                    >
+                      <OptionalTermsMenuSection section={section} />
+                    </AsyncBoundary>
                   </Fragment>
                 );
               if (section.id !== 'etc') {
@@ -245,4 +235,39 @@ export function SettingsPage() {
       </AppLayout>
     </AppScreen>
   );
+}
+
+function withoutToggles(section: MenuGroup): MenuGroup {
+  return {
+    ...section,
+    items: section.items.filter((item) => item.type !== 'toggle'),
+  };
+}
+
+/** 선택 약관 조회 결과로 알림 섹션의 토글 값을 채운다. */
+function OptionalTermsMenuSection({ section }: { section: MenuGroup }) {
+  const { data: optionalTerms } = useSuspenseQuery(
+    userQueries.optionalTermsQuery()
+  );
+
+  const marketingConsentDescription = optionalTerms.marketing.changedAt
+    ? `[AZIT] 마케팅 정보 수신 ${optionalTerms.marketing.agreed ? '동의' : '거부'} ${optionalTerms.marketing.changedAt.slice(0, 10)}`
+    : undefined;
+
+  const items = section.items.map((item) => {
+    if (item.type !== 'toggle') return item;
+    if (item.id === 'all-notification') {
+      return { ...item, checked: optionalTerms.notification.agreed };
+    }
+    if (item.id === 'marketing-consent') {
+      return {
+        ...item,
+        checked: optionalTerms.marketing.agreed,
+        description: marketingConsentDescription,
+      };
+    }
+    return item;
+  });
+
+  return <MenuSection section={{ ...section, items }} />;
 }

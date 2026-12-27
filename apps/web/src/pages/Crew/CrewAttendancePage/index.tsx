@@ -1,7 +1,8 @@
 import { Header } from '@azit/design-system/header';
 import { LightningIcon, PointCoinIcon, XIcon } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQueries } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
 
@@ -14,6 +15,7 @@ import { userQueries } from '@/entities/User/api/queries';
 import { formatDate } from '@/shared/lib/formatters';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import { scrollContainer } from '@/shared/styles/container.css';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { ScheduleCalendar } from '@/shared/ui/calendar/ui/ScheduleCalendar';
 import { QueryErrorFallback } from '@/shared/ui/error';
@@ -24,130 +26,161 @@ import * as styles from './index.css';
 
 export function CrewAttendancePage({ params }: { params?: { id?: string } }) {
   const { pop } = useFlow();
-
   const { viewDate, setViewDate } = useCalendar();
-
   const crewId = Number(params?.id) || 0;
-
-  const handleBack = () => {
-    pop();
-  };
-
   const yearMonth = formatDate(viewDate, 'YYYY-MM');
 
-  const calendarQuery = useQuery({
-    ...userQueries.getMyAttendanceCalendarQuery({ yearMonth, crewId }),
-    enabled: crewId > 0,
-    throwOnError: false,
-  });
-
-  const attendanceQuery = useQuery({
-    ...userQueries.getMyAttendanceQuery({ yearMonth, crewId }),
-    enabled: crewId > 0,
-    throwOnError: false,
-  });
-  const myAttendanceCalendarData = calendarQuery.data ?? [];
-  const myAttendanceData = attendanceQuery.data;
-
-  const totalAttendanceLogs = myAttendanceData?.attendanceLogs ?? [];
-  const totalPoints = myAttendanceData?.totalPoints ?? 0;
-
-  const regularRunCount = totalAttendanceLogs.filter(
-    (log) => log.status === 'ATTENDED' && log.runType === 'REGULAR'
-  ).length;
-  const lightningRunCount = totalAttendanceLogs.filter(
-    (log) => log.status === 'ATTENDED' && log.runType === 'LIGHTNING'
-  ).length;
-  const absentCount = totalAttendanceLogs.filter(
-    (log) => log.status === 'ABSENT'
-  ).length;
+  const calendarProps = {
+    explicitViewDate: viewDate,
+    onChangeExplicitViewDate: setViewDate,
+  };
 
   return (
     <AppScreen>
       <AppLayout>
         <Header
           sticky
-          left={<BackButton onClick={handleBack} />}
+          left={<BackButton onClick={() => pop()} />}
           center="출석 로그"
         />
         <section className={scrollContainer}>
-          <ScheduleSectionLayout
-            topSection={
-              <>
-                <ScheduleCalendar
-                  scheduleData={myAttendanceCalendarData}
-                  explicitViewDate={viewDate}
-                  onChangeExplicitViewDate={setViewDate}
+          {crewId > 0 ? (
+            <AsyncBoundary
+              key={yearMonth}
+              suspenseFallback={
+                <AttendanceLayout
+                  calendar={
+                    <ScheduleCalendar scheduleData={[]} {...calendarProps} />
+                  }
+                  content={<PageLoader />}
                 />
-                {calendarQuery.isError && (
-                  <QueryErrorFallback
-                    message="출석 달력을 불러오지 못했어요"
-                    onRetry={() => {
-                      void calendarQuery.refetch();
-                    }}
-                    isRetrying={calendarQuery.isFetching}
-                  />
-                )}
-                {!attendanceQuery.isPending && !attendanceQuery.isError && (
-                  <div className={styles.statsCardWrapper}>
-                    <div className={styles.statsCard}>
-                      <div className={styles.statItem}>
-                        <LightningIcon size={24} color="primary" />
-                        <span className={styles.statLabel}>정기런</span>
-                        <span className={styles.statValue}>
-                          {regularRunCount}회
-                        </span>
-                      </div>
-                      <div className={styles.statItem}>
-                        <LightningIcon
-                          size={24}
-                          color="inherit"
-                          style={{ color: styles.lightIconColor }}
-                        />
-                        <span className={styles.statLabel}>번개런</span>
-                        <span className={styles.statValue}>
-                          {lightningRunCount}회
-                        </span>
-                      </div>
-                      <div className={styles.statItem}>
-                        <XIcon size={24} style={{ color: styles.xIconColor }} />
-                        <span className={styles.statLabel}>결석</span>
-                        <span className={styles.statValue}>
-                          {absentCount}회
-                        </span>
-                      </div>
-                      <div className={styles.statItem}>
-                        <PointCoinIcon size={24} />
-                        <span className={styles.statLabel}>포인트</span>
-                        <span className={styles.statValue}>
-                          {totalPoints.toLocaleString('ko-KR')}P
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </>
-            }
-            scheduleContent={
-              <>
-                {attendanceQuery.isError ? (
-                  <QueryErrorFallback
-                    message="출석 로그를 불러오지 못했어요"
-                    onRetry={() => {
-                      void attendanceQuery.refetch();
-                    }}
-                    isRetrying={attendanceQuery.isFetching}
-                  />
-                ) : attendanceQuery.isPending ? (
-                  <PageLoader />
-                ) : (
-                  <AttendanceRecordList records={totalAttendanceLogs} />
-                )}
-              </>
-            }
-          />
+              }
+              errorFallback={({ reset }) => (
+                <AttendanceLayout
+                  calendar={
+                    <ScheduleCalendar scheduleData={[]} {...calendarProps} />
+                  }
+                  content={
+                    <QueryErrorFallback
+                      message="출석 기록을 불러오지 못했어요"
+                      onRetry={reset}
+                    />
+                  }
+                />
+              )}
+            >
+              <AttendanceContent
+                crewId={crewId}
+                yearMonth={yearMonth}
+                calendarProps={calendarProps}
+              />
+            </AsyncBoundary>
+          ) : (
+            <AttendanceLayout
+              calendar={
+                <ScheduleCalendar scheduleData={[]} {...calendarProps} />
+              }
+              content={<AttendanceRecordList records={[]} />}
+            />
+          )}
         </section>
       </AppLayout>
     </AppScreen>
+  );
+}
+
+function AttendanceLayout({
+  calendar,
+  stats,
+  content,
+}: {
+  calendar: ReactNode;
+  stats?: ReactNode;
+  content: ReactNode;
+}) {
+  return (
+    <ScheduleSectionLayout
+      topSection={
+        <>
+          {calendar}
+          {stats}
+        </>
+      }
+      scheduleContent={content}
+    />
+  );
+}
+
+function AttendanceContent({
+  crewId,
+  yearMonth,
+  calendarProps,
+}: {
+  crewId: number;
+  yearMonth: string;
+  calendarProps: Omit<
+    React.ComponentProps<typeof ScheduleCalendar>,
+    'scheduleData'
+  >;
+}) {
+  const [{ data: calendarData }, { data: attendance }] = useSuspenseQueries({
+    queries: [
+      userQueries.getMyAttendanceCalendarQuery({ yearMonth, crewId }),
+      userQueries.getMyAttendanceQuery({ yearMonth, crewId }),
+    ],
+  });
+
+  const logs = attendance?.attendanceLogs ?? [];
+  const totalPoints = attendance?.totalPoints ?? 0;
+  const regularRunCount = logs.filter(
+    (log) => log.status === 'ATTENDED' && log.runType === 'REGULAR'
+  ).length;
+  const lightningRunCount = logs.filter(
+    (log) => log.status === 'ATTENDED' && log.runType === 'LIGHTNING'
+  ).length;
+  const absentCount = logs.filter((log) => log.status === 'ABSENT').length;
+
+  return (
+    <AttendanceLayout
+      calendar={
+        <ScheduleCalendar
+          scheduleData={calendarData ?? []}
+          {...calendarProps}
+        />
+      }
+      stats={
+        <div className={styles.statsCardWrapper}>
+          <div className={styles.statsCard}>
+            <div className={styles.statItem}>
+              <LightningIcon size={24} color="primary" />
+              <span className={styles.statLabel}>정기런</span>
+              <span className={styles.statValue}>{regularRunCount}회</span>
+            </div>
+            <div className={styles.statItem}>
+              <LightningIcon
+                size={24}
+                color="inherit"
+                style={{ color: styles.lightIconColor }}
+              />
+              <span className={styles.statLabel}>번개런</span>
+              <span className={styles.statValue}>{lightningRunCount}회</span>
+            </div>
+            <div className={styles.statItem}>
+              <XIcon size={24} style={{ color: styles.xIconColor }} />
+              <span className={styles.statLabel}>결석</span>
+              <span className={styles.statValue}>{absentCount}회</span>
+            </div>
+            <div className={styles.statItem}>
+              <PointCoinIcon size={24} />
+              <span className={styles.statLabel}>포인트</span>
+              <span className={styles.statValue}>
+                {totalPoints.toLocaleString('ko-KR')}P
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+      content={<AttendanceRecordList records={logs} />}
+    />
   );
 }

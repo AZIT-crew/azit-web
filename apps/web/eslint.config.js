@@ -2,6 +2,8 @@ import { config as reactConfig } from '@azit/eslint/react';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import importPlugin from 'eslint-plugin-import';
 
+import { asyncErrorRuleConfig } from './eslint/asyncErrorRules.js';
+
 /**
  * FSD (Feature Sliced Design) import rules
  *
@@ -197,6 +199,8 @@ const featureSlicePlugin = {
 const eslintConfig = [
   globalIgnores(['dist', 'src/shared/api/apiTypes.ts']),
   ...reactConfig,
+  // 에디터 안내용. CI 차단은 eslint.strict.config.js(lint:strict)가 맡는다.
+  asyncErrorRuleConfig,
   {
     files: ['src/app/mocks/handlers/**/*.ts'],
     rules: {
