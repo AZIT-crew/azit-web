@@ -5,8 +5,12 @@ import { AddImageIcon } from '@azit/design-system/icon';
 import { Input } from '@azit/design-system/input';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useActivityParams } from '@stackflow/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { crewQueries } from '@/features/Crew/api/queries';
 
@@ -33,29 +37,44 @@ import { ProfileImagePickerBottomSheet } from './ProfileImagePickerBottomSheet';
 const MAX_CREW_INTRO_LENGTH = 20;
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
 
+function CrewInfoEditShell({ children }: { children: ReactNode }) {
+  return (
+    <AppScreen>
+      <AppLayout>
+        <Header left={<BackButton />} center="크루 정보 수정" />
+        {children}
+      </AppLayout>
+    </AppScreen>
+  );
+}
+
 function CrewInfoEditPageContent() {
   const { id } = useActivityParams<{ id: string }>();
   const crewId = Number(id);
+  const { data: myCrews } = useSuspenseQuery(userQueries.myCrewsQuery());
+  const isLeader = myCrews.some(
+    (crew) =>
+      crew.crewId === crewId &&
+      crew.memberStatus === 'JOINED' &&
+      crew.memberRole === 'LEADER'
+  );
+
+  if (!isLeader) {
+    return (
+      <CrewInfoEditShell>
+        <PageErrorFallback message="크루 리더만 정보를 수정할 수 있어요" />
+      </CrewInfoEditShell>
+    );
+  }
+  return <CrewInfoEditForm crewId={crewId} />;
+}
+
+function CrewInfoEditForm({ crewId }: { crewId: number }) {
   const queryClient = useQueryClient();
   const { pop } = useStack();
-
-  const crewsQuery = useQuery({
-    ...userQueries.myCrewsQuery(),
-    throwOnError: false,
-  });
-  const isLeader =
-    crewsQuery.data?.some(
-      (crew) =>
-        crew.crewId === crewId &&
-        crew.memberStatus === 'JOINED' &&
-        crew.memberRole === 'LEADER'
-    ) ?? false;
-  const detailQuery = useQuery({
-    ...crewQueries.crewDetailInfoQuery(crewId),
-    enabled: isLeader,
-    throwOnError: false,
-  });
-  const crewDetailInfo = detailQuery.data;
+  const { data: crewDetailInfo } = useSuspenseQuery(
+    crewQueries.crewDetailInfoQuery(crewId)
+  );
   const submittingRef = useRef(false);
 
   const [crewImageUrl, setCrewImageUrl] = useState<string | null>(null);
@@ -174,14 +193,7 @@ function CrewInfoEditPageContent() {
   };
 
   const handleSubmit = () => {
-    if (
-      !isChanged ||
-      !isNameValid ||
-      !isLeader ||
-      submittingRef.current ||
-      detailQuery.isError
-    )
-      return;
+    if (!isChanged || !isNameValid || submittingRef.current) return;
     submittingRef.current = true;
     updateCrew({
       crewId,
@@ -190,39 +202,6 @@ function CrewInfoEditPageContent() {
       description: currentCrewIntro || undefined,
     });
   };
-
-  const fallback = crewsQuery.isError ? (
-    <QueryErrorFallback
-      message="크루 정보를 불러오지 못했어요"
-      onRetry={() => {
-        void crewsQuery.refetch();
-      }}
-      isRetrying={crewsQuery.isFetching}
-    />
-  ) : crewsQuery.isPending ? (
-    <PageLoader />
-  ) : !isLeader ? (
-    <PageErrorFallback message="크루 리더만 정보를 수정할 수 있어요" />
-  ) : detailQuery.isError ? (
-    <QueryErrorFallback
-      message="크루 정보를 불러오지 못했어요"
-      onRetry={() => {
-        void detailQuery.refetch();
-      }}
-      isRetrying={detailQuery.isFetching}
-    />
-  ) : detailQuery.isPending ? (
-    <PageLoader />
-  ) : null;
-  if (fallback)
-    return (
-      <AppScreen>
-        <AppLayout>
-          <Header left={<BackButton />} center="크루 정보 수정" />
-          {fallback}
-        </AppLayout>
-      </AppScreen>
-    );
 
   return (
     <AppScreen backgroundColor={vars.colors.white}>
@@ -318,8 +297,19 @@ function CrewInfoEditPageContent() {
 export function CrewInfoEditPage() {
   return (
     <AsyncBoundary
-      suspenseFallback={<PageLoader />}
-      errorFallback={<PageErrorFallback />}
+      suspenseFallback={
+        <CrewInfoEditShell>
+          <PageLoader />
+        </CrewInfoEditShell>
+      }
+      errorFallback={({ reset }) => (
+        <CrewInfoEditShell>
+          <QueryErrorFallback
+            message="크루 정보를 불러오지 못했어요"
+            onRetry={reset}
+          />
+        </CrewInfoEditShell>
+      )}
     >
       <CrewInfoEditPageContent />
     </AsyncBoundary>

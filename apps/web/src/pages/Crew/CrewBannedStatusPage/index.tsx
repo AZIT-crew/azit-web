@@ -11,7 +11,7 @@ import { CrewJoinStatusSection } from '@/features/Crew/ui';
 import { userQueries } from '@/entities/User/api/queries';
 
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
-import { PageErrorFallback, QueryErrorFallback } from '@/shared/ui/error';
+import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
 import { PageLoader } from '@/shared/ui/loading/PageLoader';
 
@@ -23,19 +23,9 @@ function CrewBannedStatusContent() {
   const expelledCrew =
     myCrewsData?.find((c) => c.memberStatus === 'EXPELLED') ?? null;
   useEffect(() => {
-    if (!query.isFetching && !query.isError && !expelledCrew)
+    if (!query.isFetching && !expelledCrew)
       replace('Mypage', {}, { animate: false });
-  }, [query.isFetching, query.isError, expelledCrew, replace]);
-  if (query.isError)
-    return (
-      <QueryErrorFallback
-        message="크루 상태를 확인하지 못했어요"
-        onRetry={() => {
-          void query.refetch();
-        }}
-        isRetrying={query.isFetching}
-      />
-    );
+  }, [query.isFetching, expelledCrew, replace]);
   if (query.isFetching || !expelledCrew) return <PageLoader />;
 
   const crewName = expelledCrew?.crewName ?? '';
@@ -63,7 +53,12 @@ export function CrewBannedStatusPage() {
   return (
     <AsyncBoundary
       suspenseFallback={<PageLoader />}
-      errorFallback={<PageErrorFallback />}
+      errorFallback={({ reset }) => (
+        <QueryErrorFallback
+          message="크루 상태를 확인하지 못했어요"
+          onRetry={reset}
+        />
+      )}
     >
       <CrewBannedStatusContent />
     </AsyncBoundary>
