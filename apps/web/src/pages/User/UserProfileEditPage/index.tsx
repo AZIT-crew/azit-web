@@ -4,8 +4,12 @@ import { Header } from '@azit/design-system/header';
 import { AddImageIcon } from '@azit/design-system/icon';
 import { Input } from '@azit/design-system/input';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { crewKeys } from '@/entities/Crew/api/keys';
 import { scheduleKeys } from '@/entities/Schedule/api/keys';
@@ -24,8 +28,9 @@ import { bridge } from '@/shared/lib/bridge';
 import { base64ToBlob } from '@/shared/lib/image';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { useLimitedTextInput } from '@/shared/lib/useLimitedTextInput';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
-import { QueryErrorFallback } from '@/shared/ui/error';
+import { PageErrorFallback, QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
 import { PageLoader } from '@/shared/ui/loading/PageLoader';
 import { toastError, toastSuccess } from '@/shared/ui/toast';
@@ -225,26 +230,47 @@ function ProfileEditForm({ myInfo }: { myInfo: MyInfoResult }) {
   );
 }
 
-export function UserProfileEditPage() {
-  const query = useQuery({ ...userQueries.myInfoQuery(), throwOnError: false });
-  if (!query.isError && query.data?.result)
-    return <ProfileEditForm myInfo={query.data.result} />;
+function ProfileEditShell({ children }: { children: ReactNode }) {
   return (
     <AppScreen backgroundColor={vars.colors.white}>
       <AppLayout>
         <Header left={<BackButton />} center="프로필 수정" />
-        {query.isPending ? (
-          <PageLoader />
-        ) : (
-          <QueryErrorFallback
-            message="프로필을 불러오지 못했어요"
-            onRetry={() => {
-              void query.refetch();
-            }}
-            isRetrying={query.isFetching}
-          />
-        )}
+        {children}
       </AppLayout>
     </AppScreen>
+  );
+}
+
+function ProfileEditContent() {
+  const { data } = useSuspenseQuery(userQueries.myInfoQuery());
+  if (!data.result) {
+    return (
+      <ProfileEditShell>
+        <PageErrorFallback message="프로필 정보를 찾을 수 없어요" />
+      </ProfileEditShell>
+    );
+  }
+  return <ProfileEditForm myInfo={data.result} />;
+}
+
+export function UserProfileEditPage() {
+  return (
+    <AsyncBoundary
+      suspenseFallback={
+        <ProfileEditShell>
+          <PageLoader />
+        </ProfileEditShell>
+      }
+      errorFallback={({ reset }) => (
+        <ProfileEditShell>
+          <QueryErrorFallback
+            message="프로필을 불러오지 못했어요"
+            onRetry={reset}
+          />
+        </ProfileEditShell>
+      )}
+    >
+      <ProfileEditContent />
+    </AsyncBoundary>
   );
 }
