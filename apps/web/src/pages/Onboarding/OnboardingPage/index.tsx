@@ -40,12 +40,12 @@ const ONBOARDING_FLOW: Record<
   'enter-invite-code': null,
 };
 
-type OnboardingState = {
+interface OnboardingState {
   role?: 'leader' | 'member';
   crewName?: string;
   crewCategory?: CrewCategory;
   crewRegion?: string;
-};
+}
 
 export function OnboardingPage() {
   const { replace, pop } = useFlow();

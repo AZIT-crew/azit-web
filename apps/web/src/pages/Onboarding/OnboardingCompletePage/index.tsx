@@ -14,12 +14,12 @@ import { AppLayout } from '@/shared/ui/layout';
 
 import * as styles from './index.css';
 
-type OnboardingCompleteParams = {
+interface OnboardingCompleteParams {
   role: 'leader' | 'member';
   crewName: string;
   inviteCode?: string;
   crewImageUrl?: string;
-};
+}
 
 export function OnboardingCompletePage() {
   const { role, crewName, inviteCode, crewImageUrl } =

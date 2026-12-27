@@ -20,14 +20,15 @@ import { AppLayout } from '@/shared/ui/layout';
 
 import * as styles from './index.css';
 
-type TermsState = {
-  serviceTermsAgreed: boolean;
-  privacyPolicyAgreed: boolean;
-  locationServiceAgreed: boolean;
-  thirdPartyInfoAgreed: boolean;
-  marketingTermsAgreed: boolean;
-  notificationTermsAgreed: boolean;
-};
+type TermKey =
+  | 'serviceTermsAgreed'
+  | 'privacyPolicyAgreed'
+  | 'locationServiceAgreed'
+  | 'thirdPartyInfoAgreed'
+  | 'marketingTermsAgreed'
+  | 'notificationTermsAgreed';
+
+type TermsState = Record<TermKey, boolean>;
 
 const TERM_LIST = [
   {

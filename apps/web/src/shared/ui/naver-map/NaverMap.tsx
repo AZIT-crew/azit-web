@@ -4,7 +4,10 @@ import { NAVER_MAP_MARKER_ICON_URL } from '@/shared/constants/url';
 
 import * as styles from './NaverMap.css';
 
-export type LatLng = { lat: number; lng: number };
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
 
 export interface MarkerData {
   id: string;
