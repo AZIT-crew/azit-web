@@ -2,7 +2,7 @@ import { Button } from '@azit/design-system/button';
 import { Header } from '@azit/design-system/header';
 import { Input } from '@azit/design-system/input';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
@@ -22,6 +22,7 @@ import {
 import { normalizeStr } from '@/shared/lib/formatters';
 import { useDebounce } from '@/shared/lib/useDebounce';
 import { useScheduleLocationSelectionStore } from '@/shared/store/scheduleLocationSelection';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';
@@ -54,12 +55,6 @@ export function ScheduleLocationPage() {
 
   const debouncedQuery = useDebounce(searchQuery, 500);
 
-  const searchOptions = locationQueries.searchQuery(debouncedQuery);
-  const search = useQuery({
-    ...searchOptions,
-    enabled: searchOptions.enabled && view === 'search',
-    throwOnError: false,
-  });
   const normalizedQuery = normalizeStr(searchQuery);
   const isDebouncing = normalizedQuery !== normalizeStr(debouncedQuery);
 
@@ -122,44 +117,25 @@ export function ScheduleLocationPage() {
             />
           </div>
           <Show when={view === 'search'}>
-            {!normalizedQuery ? null : isDebouncing || search.isPending ? (
-              <p role="status" className={styles.searchStatus}>
-                장소를 검색하는 중이에요
-              </p>
-            ) : search.isError ? (
-              <QueryErrorFallback
-                message="장소를 검색하지 못했어요"
-                onRetry={() => {
-                  void search.refetch();
-                }}
-                isRetrying={search.isFetching}
-              />
-            ) : (search.data ?? []).length === 0 ? (
-              <div className={styles.emptyState}>
-                <img
-                  src="/icons/magnifying-glass.svg"
-                  alt="검색 결과 없음"
-                  className={styles.emptyStateIcon}
-                />
-                <div className={styles.emptyStateTextGroup}>
-                  <p className={styles.emptyStateTitle}>검색 결과가 없어요</p>
-                  <p className={styles.emptyStateDescription}>
-                    철자를 확인해주세요
-                  </p>
-                </div>
-              </div>
+            {!normalizedQuery ? null : isDebouncing ? (
+              <SearchingStatus />
             ) : (
-              <div className={styles.searchResultList}>
-                {(search.data ?? []).map((result, index) => (
-                  <LocationSearchResultItem
-                    key={`${result.placeName}-${index}`}
-                    name={result.placeName ?? ''}
-                    keyword={searchQuery}
-                    address={result.address ?? ''}
-                    onClick={() => handleSelectLocation(result)}
+              <AsyncBoundary
+                key={normalizedQuery}
+                suspenseFallback={<SearchingStatus />}
+                errorFallback={({ reset }) => (
+                  <QueryErrorFallback
+                    message="장소를 검색하지 못했어요"
+                    onRetry={reset}
                   />
-                ))}
-              </div>
+                )}
+              >
+                <LocationSearchResults
+                  query={debouncedQuery}
+                  keyword={searchQuery}
+                  onSelect={handleSelectLocation}
+                />
+              </AsyncBoundary>
             )}
           </Show>
           <Show when={view === 'map'}>
@@ -210,5 +186,57 @@ export function ScheduleLocationPage() {
         </div>
       </BottomSheet>
     </AppScreen>
+  );
+}
+
+function SearchingStatus() {
+  return (
+    <p role="status" className={styles.searchStatus}>
+      장소를 검색하는 중이에요
+    </p>
+  );
+}
+
+function LocationSearchResults({
+  query,
+  keyword,
+  onSelect,
+}: {
+  query: string;
+  keyword: string;
+  onSelect: (location: LocationSearchResponse) => void;
+}) {
+  const { data: results } = useSuspenseQuery(
+    locationQueries.searchQuery(query)
+  );
+
+  if (results.length === 0) {
+    return (
+      <div className={styles.emptyState}>
+        <img
+          src="/icons/magnifying-glass.svg"
+          alt="검색 결과 없음"
+          className={styles.emptyStateIcon}
+        />
+        <div className={styles.emptyStateTextGroup}>
+          <p className={styles.emptyStateTitle}>검색 결과가 없어요</p>
+          <p className={styles.emptyStateDescription}>철자를 확인해주세요</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.searchResultList}>
+      {results.map((result, index) => (
+        <LocationSearchResultItem
+          key={`${result.placeName}-${index}`}
+          name={result.placeName ?? ''}
+          keyword={keyword}
+          address={result.address ?? ''}
+          onClick={() => onSelect(result)}
+        />
+      ))}
+    </div>
   );
 }

@@ -106,6 +106,11 @@ function ScheduleDetailContent({
 
   const detailQuery = useScheduleDetailQuery(crewId, scheduleId);
   const scheduleDetailData = detailQuery.data;
+  // 예외: 캐시된 상세가 있는 상태에서 백그라운드 재조회만 실패한 경우.
+  // 바운더리로 던지면 기존 상세가 사라지므로, 오래된 데이터로 참여하지 않도록
+  // 하단 액션만 막고 재시도를 안내한다. (useScheduleDetailQuery.test.tsx)
+  // eslint-disable-next-line no-restricted-syntax -- 위 사유로 바운더리 대신 인라인 처리
+  const isStaleAfterRefetchError = detailQuery.isError;
 
   const scheduleDetailViewData = useMemo(
     () => transformScheduleDetail(scheduleDetailData.result),
@@ -220,7 +225,7 @@ function ScheduleDetailContent({
         />
       </div>
       <div className={styles.footerWrapper}>
-        {detailQuery.isError ? (
+        {isStaleAfterRefetchError ? (
           <QueryErrorFallback
             message="일정 정보를 새로 불러오지 못했어요"
             onRetry={() => {

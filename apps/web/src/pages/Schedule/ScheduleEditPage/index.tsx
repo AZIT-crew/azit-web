@@ -2,8 +2,12 @@ import { vars } from '@azit/design-system';
 import { Button } from '@azit/design-system/button';
 import { Header } from '@azit/design-system/header';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { useFlow } from '@/app/routes/stackflow';
 
@@ -20,54 +24,80 @@ import { scheduleQueries } from '@/features/Schedule/api/queries';
 import { userQueries } from '@/entities/User/api/queries';
 
 import { MEMBER_ROLE } from '@/shared/constants/member-role';
+import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
+import { PageErrorFallback, QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';
+import { PageLoader } from '@/shared/ui/loading/PageLoader';
 
 import * as styles from './index.css';
 
-export function ScheduleEditPage({
-  params,
-}: {
-  params: { id: number; crewId?: number };
-}) {
-  const { pop, push } = useFlow();
+type ScheduleEditParams = { id: number; crewId?: number };
 
-  const { id: scheduleId } = params;
+export function ScheduleEditPage({ params }: { params: ScheduleEditParams }) {
+  return (
+    <AppScreen backgroundColor={vars.colors.white}>
+      <AppLayout>
+        <div className={styles.headerWrapper}>
+          <Header sticky left={<BackButton />} center="일정 수정하기" />
+        </div>
+        <AsyncBoundary
+          suspenseFallback={<PageLoader />}
+          errorFallback={({ reset }) => (
+            <QueryErrorFallback
+              message="일정 정보를 불러오지 못했어요"
+              onRetry={reset}
+            />
+          )}
+        >
+          <ScheduleEditContent params={params} />
+        </AsyncBoundary>
+      </AppLayout>
+    </AppScreen>
+  );
+}
 
-  const queryClient = useQueryClient();
-  const isSubmittingRef = useRef(false);
-
-  const { data: myCrewsData } = useQuery(userQueries.myCrewsQuery());
+function ScheduleEditContent({ params }: { params: ScheduleEditParams }) {
+  const { data: myCrews } = useSuspenseQuery(userQueries.myCrewsQuery());
   const joinedCrew =
-    myCrewsData?.find(
+    myCrews.find(
       (c) =>
         c.memberStatus === 'JOINED' &&
         (!params.crewId || c.crewId === Number(params.crewId))
     ) ?? null;
-  const crewId = joinedCrew?.crewId ?? 0;
-  const isLeader = joinedCrew?.memberRole === MEMBER_ROLE.LEADER;
 
-  const { data: detailData, isLoading } = useQuery({
-    ...scheduleQueries.scheduleDetailQuery(crewId, scheduleId),
-    enabled: crewId > 0,
-  });
+  if (!joinedCrew) {
+    return <PageErrorFallback message="일정을 수정할 크루를 찾을 수 없어요" />;
+  }
+  return (
+    <ScheduleEditForm
+      crewId={joinedCrew.crewId}
+      scheduleId={params.id}
+      isLeader={joinedCrew.memberRole === MEMBER_ROLE.LEADER}
+    />
+  );
+}
+
+function ScheduleEditForm({
+  crewId,
+  scheduleId,
+  isLeader,
+}: {
+  crewId: number;
+  scheduleId: number;
+  isLeader: boolean;
+}) {
+  const { pop, push } = useFlow();
+  const queryClient = useQueryClient();
+  const isSubmittingRef = useRef(false);
+
+  const { data: detailData } = useSuspenseQuery(
+    scheduleQueries.scheduleDetailQuery(crewId, scheduleId)
+  );
 
   const { formValues, setFormValues, validateForm } = useScheduleFormState(
-    initializeScheduleFormValues({
-      initialValues: detailData?.result,
-    })
+    initializeScheduleFormValues({ initialValues: detailData.result })
   );
-  const initializedScheduleIdRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!detailData?.result) return;
-    if (initializedScheduleIdRef.current === scheduleId) return;
-
-    setFormValues(
-      initializeScheduleFormValues({ initialValues: detailData.result })
-    );
-    initializedScheduleIdRef.current = scheduleId;
-  }, [detailData, scheduleId, setFormValues]);
 
   const updateMutation = useMutation({
     ...scheduleQueries.updateScheduleMutation,
@@ -88,56 +118,37 @@ export function ScheduleEditPage({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmittingRef.current) return;
-    if (!validateForm() || crewId <= 0) return;
+    if (!validateForm()) return;
 
     const payload = buildUpdateSchedulePayload(formValues);
     isSubmittingRef.current = true;
     updateMutation.mutate({ crewId, scheduleId, payload });
   };
 
-  if (isLoading || formValues === null) {
-    return (
-      <AppScreen backgroundColor={vars.colors.white}>
-        <AppLayout>
-          <div className={styles.headerWrapper}>
-            <Header sticky left={<BackButton />} center="일정 수정하기" />
-          </div>
-        </AppLayout>
-      </AppScreen>
-    );
-  }
-
   return (
-    <AppScreen backgroundColor={vars.colors.white}>
-      <AppLayout>
-        <div className={styles.headerWrapper}>
-          <Header sticky left={<BackButton />} center="일정 수정하기" />
-        </div>
-        <div className={styles.mainContainer}>
-          <div className={styles.formWrapper}>
-            <ScheduleForm
-              formId="schedule-edit-form"
-              values={formValues}
-              onValuesChange={setFormValues}
-              onSubmit={handleSubmit}
-              isLeader={isLeader}
-              onMapSearchClick={() => push('ScheduleLocationPage', {})}
-            />
-          </div>
-          <div className={styles.footerWrapper}>
-            <Button
-              type="submit"
-              form="schedule-edit-form"
-              size="large"
-              isLoading={updateMutation.isPending}
-              disabled={!isScheduleFormValid(formValues)}
-              state={isScheduleFormValid(formValues) ? 'active' : 'disabled'}
-            >
-              수정하기
-            </Button>
-          </div>
-        </div>
-      </AppLayout>
-    </AppScreen>
+    <div className={styles.mainContainer}>
+      <div className={styles.formWrapper}>
+        <ScheduleForm
+          formId="schedule-edit-form"
+          values={formValues}
+          onValuesChange={setFormValues}
+          onSubmit={handleSubmit}
+          isLeader={isLeader}
+          onMapSearchClick={() => push('ScheduleLocationPage', {})}
+        />
+      </div>
+      <div className={styles.footerWrapper}>
+        <Button
+          type="submit"
+          form="schedule-edit-form"
+          size="large"
+          isLoading={updateMutation.isPending}
+          disabled={!isScheduleFormValid(formValues)}
+          state={isScheduleFormValid(formValues) ? 'active' : 'disabled'}
+        >
+          수정하기
+        </Button>
+      </div>
+    </div>
   );
 }
