@@ -8,8 +8,8 @@ import { useFlow } from '@/app/routes/stackflow';
 
 import { NotificationList } from '@/widgets/Notification/ui';
 
-import { markPreviewNotificationRead } from '@/entities/Notification/api/previewRepository';
 import { notificationPreviewQueries } from '@/entities/Notification/api/queries';
+import { markPreviewNotificationRead } from '@/entities/Notification/model/previewRepository';
 import {
   canAccessNotificationCrew,
   getNotificationTarget,

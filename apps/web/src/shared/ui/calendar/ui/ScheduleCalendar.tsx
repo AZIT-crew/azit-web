@@ -3,7 +3,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@azit/design-system/icon';
 import dayjs from 'dayjs';
 import { type Dispatch, type SetStateAction } from 'react';
 import Calendar from 'react-calendar';
-import '@/shared/ui/calendar/style/ScheduleCalendarBase.css.ts';
 
 import { formatDate } from '@/shared/lib/formatters';
 import { useCalendar } from '@/shared/lib/useCalendar';

@@ -3,7 +3,7 @@ import { Input } from '@azit/design-system/input';
 
 import { formatPhoneNumber } from '@/features/Address/model/phoneNumber';
 import type { AddressFormValues } from '@/features/Address/model/types';
-import * as styles from '@/features/Address/styles/AddressRegisterForm.css';
+import * as styles from '@/features/Address/styles/AddressForm.css';
 
 import { ADDRESS_PHONE_PATTERN } from '@/entities/Address/model/validation';
 
