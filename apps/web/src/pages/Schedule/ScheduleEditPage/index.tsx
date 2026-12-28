@@ -32,7 +32,10 @@ import { PageLoader } from '@/shared/ui/loading/PageLoader';
 
 import * as styles from './index.css';
 
-type ScheduleEditParams = { id: number; crewId?: number };
+interface ScheduleEditParams {
+  id: number;
+  crewId?: number;
+}
 
 export function ScheduleEditPage({ params }: { params: ScheduleEditParams }) {
   return (
