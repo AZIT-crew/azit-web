@@ -30,7 +30,7 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      # 공통 설정의 only-warn과 무관하게 에러 처리 구조 규칙 위반은 실패시킨다.
+      # 공통 설정의 only-warn과 무관하게 에러 처리 구조·FSD import·네이밍 컨벤션 위반은 실패시킨다.
       - run: pnpm --filter web lint:strict
       - run: pnpm prettier
 

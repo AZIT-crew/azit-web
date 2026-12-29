@@ -1,3 +1,4 @@
+import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
@@ -17,10 +18,14 @@ export const config = [
         ecmaFeatures: { jsx: true },
       },
     },
-    // 코드의 eslint-disable 주석이 참조하는 플러그인만 등록한다. (규칙은 켜지 않음)
+    // eslint-disable 주석이 참조하거나 앱 strict 설정이 개별 규칙을 켤 플러그인만 등록한다.
+    // (여기서는 규칙을 켜지 않음)
     plugins: {
+      react: pluginReact,
       'react-hooks': pluginReactHooks,
+      '@typescript-eslint': tseslint.plugin,
     },
+    settings: { react: { version: 'detect' } },
     linterOptions: {
       // 다른 규칙용 eslint-disable 주석은 이 설정에서 검사하지 않는다.
       reportUnusedDisableDirectives: 'off',

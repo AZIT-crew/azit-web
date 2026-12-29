@@ -1,7 +1,10 @@
 import { config as strictConfig } from '@azit/eslint/strict';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import importPlugin from 'eslint-plugin-import';
 
 import { asyncErrorRuleConfig } from './eslint/asyncErrorRules.js';
+import { conventionRuleConfigs } from './eslint/conventionRules.js';
+import { fsdRuleConfig } from './eslint/fsdRules.js';
 
 /**
  * CI에서 실패시켜야 하는 규칙만 모은 설정 (pnpm lint:strict).
@@ -12,5 +15,9 @@ import { asyncErrorRuleConfig } from './eslint/asyncErrorRules.js';
 export default defineConfig([
   globalIgnores(['dist', 'src/shared/api/apiTypes.ts']),
   ...strictConfig,
+  // conventionRuleConfigs의 import/no-default-export용 (규칙은 켜지 않음)
+  { plugins: { import: importPlugin } },
   asyncErrorRuleConfig,
+  fsdRuleConfig,
+  ...conventionRuleConfigs,
 ]);
