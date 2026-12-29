@@ -5,8 +5,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import {
   addressQueries,
   useUpdateAddress,
@@ -16,6 +14,7 @@ import { AddressForm } from '@/features/Address/ui';
 
 import { normalizeAddress } from '@/entities/Address/model/validation';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';

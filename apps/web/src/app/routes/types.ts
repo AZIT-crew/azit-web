@@ -1,13 +1,9 @@
 import type { ComponentType } from 'react';
 
-import type { routes } from '@/app/routes/config';
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
 
 export interface RouteConfig {
-  name: string;
-  path: string;
+  name: ActivityName;
   element: ComponentType<any>;
   withAuth: boolean;
 }
-
-// routes/types.ts
-export type ActivityName = (typeof routes)[number]['name'];

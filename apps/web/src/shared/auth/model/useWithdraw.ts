@@ -1,6 +1,5 @@
-import { useFlow } from '@/app/routes/stackflow';
-
 import { postWithdraw } from '@/shared/auth/api/postWithdraw';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useAuthStore } from '@/shared/store/auth';
 
 export const useWithdraw = () => {

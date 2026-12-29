@@ -13,7 +13,7 @@ import { activityLoggerPlugin } from '@/shared/lib/stackflow/activityLoggerPlugi
 
 const { activities, routeMap } = transformRoutes(routes);
 
-export const { Stack, useFlow, actions } = stackflow({
+export const { Stack, actions } = stackflow({
   transitionDuration: 350,
   plugins: [
     basicRendererPlugin(),

@@ -3,13 +3,12 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { STATUS_CONTENT } from '@/features/Crew/model/crewJoinStatus';
 import { CrewJoinStatusSection } from '@/features/Crew/ui';
 
 import { userQueries } from '@/entities/User/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { QueryErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';

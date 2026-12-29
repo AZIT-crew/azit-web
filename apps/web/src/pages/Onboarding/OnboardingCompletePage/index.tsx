@@ -4,12 +4,11 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useActivityParams } from '@stackflow/react';
 import { useEffect } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { RoundProfileImage } from '@/entities/User/ui/RoundProfileImage';
 
 import { bridge } from '@/shared/lib/bridge';
 import { copyToClipboard } from '@/shared/lib/clipboard';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AppLayout } from '@/shared/ui/layout';
 
 import * as styles from './index.css';

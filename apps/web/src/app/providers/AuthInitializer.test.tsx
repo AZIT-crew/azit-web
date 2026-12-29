@@ -14,7 +14,9 @@ const { replace, current } = vi.hoisted(() => ({
   replace: vi.fn(),
   current: { name: 'HomePage', previousName: '' },
 }));
-vi.mock('@/app/routes/stackflow', () => ({ useFlow: () => ({ replace }) }));
+vi.mock('@/shared/lib/stackflow/useFlow', () => ({
+  useFlow: () => ({ replace }),
+}));
 vi.mock('@stackflow/react', () => ({
   useStack: () => ({
     activities: [

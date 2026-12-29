@@ -6,9 +6,8 @@ import {
 } from '@azit/design-system/icon';
 import type { ForwardRefExoticComponent, RefAttributes } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-import type { ActivityName } from '@/app/routes/types';
-
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import * as styles from '@/shared/ui/navigation/BottomNavigation.css';
 
 type NavigationState = 'home' | 'schedule' | 'mypage';

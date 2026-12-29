@@ -1,8 +1,8 @@
-import { useFlow } from '@/app/routes/stackflow';
+import type { MemberRole } from '@/entities/User/model';
+
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 
 import { getCrewMenu } from './menu';
-
-import type { MemberRole } from '@/entities/User/model';
 
 export const useCrewMenu = (
   role: MemberRole,

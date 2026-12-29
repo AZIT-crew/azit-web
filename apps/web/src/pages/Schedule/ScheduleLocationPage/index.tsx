@@ -5,8 +5,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { resolveScheduleLocation } from '@/features/Schedule/model/resolveScheduleLocation';
 import { useMeetingSpotInput } from '@/features/Schedule/model/useMeetingSpotInput';
 import { MeetingSpotPicker } from '@/features/Schedule/ui';
@@ -20,6 +18,7 @@ import {
 } from '@/entities/Schedule/model/meetingSpot';
 
 import { normalizeStr } from '@/shared/lib/formatters';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useDebounce } from '@/shared/lib/useDebounce';
 import { useScheduleLocationSelectionStore } from '@/shared/store/scheduleLocationSelection';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';

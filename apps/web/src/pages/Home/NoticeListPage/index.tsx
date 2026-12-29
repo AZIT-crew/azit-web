@@ -3,10 +3,9 @@ import { Header } from '@azit/design-system/header';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { notificationPreviewQueries } from '@/entities/Notification/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';

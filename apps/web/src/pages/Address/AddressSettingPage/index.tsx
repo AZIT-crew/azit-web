@@ -7,8 +7,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import {
   addressQueries,
   useDeleteAddress,
@@ -18,6 +16,7 @@ import { AddressCard, AddressEmpty } from '@/features/Address/ui';
 
 import type { DeliveryAddressResult } from '@/entities/Address/model';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';

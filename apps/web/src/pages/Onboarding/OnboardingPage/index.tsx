@@ -3,8 +3,6 @@ import { useActivityParams } from '@stackflow/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import {
   OnboardingCrewCategory,
   OnboardingCrewJoin,
@@ -17,6 +15,7 @@ import type { CrewCategory } from '@/features/Onboarding/ui';
 import { crewEntityQueries as crewQueries } from '@/entities/Crew/api/queries';
 import { userQueries } from '@/entities/User/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { getQueryParam } from '@/shared/lib/url';
 import { useFunnel } from '@/shared/lib/useFunnel';
 import { AppLayout } from '@/shared/ui/layout';

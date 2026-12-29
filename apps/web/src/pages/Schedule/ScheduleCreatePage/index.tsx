@@ -9,8 +9,6 @@ import {
 } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import {
   initializeScheduleFormValues,
   buildCreateSchedulePayload,
@@ -24,6 +22,7 @@ import { scheduleQueries } from '@/features/Schedule/api/queries';
 import { userQueries } from '@/entities/User/api/queries';
 
 import { MEMBER_ROLE } from '@/shared/constants/member-role';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';

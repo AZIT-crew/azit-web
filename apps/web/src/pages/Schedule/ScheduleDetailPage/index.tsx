@@ -11,8 +11,6 @@ import {
 } from '@tanstack/react-query';
 import { useMemo, useRef, Suspense, type ReactNode } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { ScheduleDetailSkeleton } from '@/widgets/Skeleton/ui';
 
 import { scheduleQueries } from '@/features/Schedule/api/queries';
@@ -35,6 +33,7 @@ import type { CrewScheduleDetailResponse } from '@/entities/Schedule/model/sched
 import { userQueries } from '@/entities/User/api/queries';
 
 import { bridge } from '@/shared/lib/bridge';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { BackButton } from '@/shared/ui/button';
 import {

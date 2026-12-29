@@ -1,6 +1,5 @@
 import type { ReissueTokenResult } from '@/shared/api/models/auth';
-
-import type { ActivityName } from './types';
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
 
 interface RouteAuthContext {
   currentActivity: ActivityName;

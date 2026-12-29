@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import type { ScheduleListItem as ScheduleListItemType } from '@/entities/Schedule/model/schedule.types';
 import * as styles from '@/entities/Schedule/styles/ScheduleList.css.ts';
 import { ScheduleListItem } from '@/entities/Schedule/ui/ScheduleListItem';
+
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 
 interface ScheduleListProps {
   items: ScheduleListItemType[];

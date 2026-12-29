@@ -4,14 +4,13 @@ import { Header } from '@azit/design-system/header';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useRef } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { useCreateAddress } from '@/features/Address/api/queries';
 import { useAddressForm } from '@/features/Address/model/useAddressForm';
 import { AddressForm } from '@/features/Address/ui';
 
 import { normalizeAddress } from '@/entities/Address/model/validation';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { BackButton } from '@/shared/ui/button';
 import { AppLayout } from '@/shared/ui/layout';

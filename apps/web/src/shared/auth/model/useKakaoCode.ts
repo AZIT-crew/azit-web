@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { BusinessError } from '@/shared/api/apiHandler';
 import { postLinkSocialAccount } from '@/shared/auth/api/postLinkSocialAccount';
 import { postSocialLogin } from '@/shared/auth/api/postSocialLogin';
 import { getAuthDestination } from '@/shared/auth/lib/navigateByAuthStatus';
 import { KAKAO_LINK_ACCOUNT_STATE } from '@/shared/constants/auth';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { getQueryParam } from '@/shared/lib/url';
 import { useAuthStore } from '@/shared/store/auth';
 

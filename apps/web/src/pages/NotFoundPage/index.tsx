@@ -1,8 +1,7 @@
 import { Button } from '@azit/design-system/button';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 
-import { useFlow } from '@/app/routes/stackflow';
-
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useAuthStore } from '@/shared/store/auth';
 import { PageErrorFallback } from '@/shared/ui/error';
 import { AppLayout } from '@/shared/ui/layout';

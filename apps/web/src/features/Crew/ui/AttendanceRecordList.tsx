@@ -1,10 +1,10 @@
 import { Button } from '@azit/design-system/button';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import * as styles from '@/features/Crew/styles/AttendanceRecordList.css';
 
 import type { AttendanceRecord } from '@/entities/User/model';
+
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 
 import { AttendanceRecordListItem } from './AttendanceRecordListItem';
 

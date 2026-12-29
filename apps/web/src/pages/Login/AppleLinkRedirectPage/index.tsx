@@ -1,10 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { userQueries } from '@/entities/User/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { getQueryParam } from '@/shared/lib/url';
 import { PageLoader } from '@/shared/ui/loading/PageLoader';
 import { toastError } from '@/shared/ui/toast';

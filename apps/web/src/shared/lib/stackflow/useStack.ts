@@ -1,11 +1,13 @@
-import { actions, useFlow } from '@/app/routes/stackflow';
-import type { ActivityName } from '@/app/routes/types';
+import { useStack as useStackState } from '@stackflow/react';
+
+import type { ActivityName } from './activityPaths';
+import { useFlow } from './useFlow';
 
 export const useStack = () => {
   const { replace, pop: originalPop } = useFlow();
+  const stack = useStackState();
 
   const pop = (fallback?: ActivityName) => {
-    const stack = actions.getStack();
     const visibleActivities = stack.activities.filter(
       (activity) => !activity.exitedBy
     );

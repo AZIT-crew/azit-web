@@ -4,8 +4,6 @@ import { SettingsIcon } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { MyCrewInfoSection } from '@/widgets/User/ui/MyCrewInfoSection';
 
 import { userQueries } from '@/entities/User/api/queries';
@@ -16,6 +14,7 @@ import {
   KAKAO_INQUIRY_CHAT_URL,
 } from '@/shared/constants/url';
 import { openExternalUrl } from '@/shared/lib/openExternalUrl';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import type { MenuGroup } from '@/shared/types/menu';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { PageErrorFallback } from '@/shared/ui/error';

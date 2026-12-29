@@ -4,8 +4,11 @@ import { lazy, type ComponentType } from 'react';
 import type { RouteConfig } from '@/app/routes/types';
 import { withAuth } from '@/app/routes/withAuth';
 
+import { ACTIVITY_PATHS } from '@/shared/lib/stackflow/activityPaths';
+
 /**
  * RouteConfig[]를 stackflow의 activities와 routes로 변환
+ * 경로는 shared/lib/stackflow/activityPaths.ts에서 가져옴
  * withAuth가 true인 경우 자동으로 withAuth HOC로 래핑
  * 리터럴 타입을 보존하여 stackflow의 타입 검증이 작동하도록 함
  */
@@ -32,7 +35,7 @@ export function transformRoutes<const Routes extends readonly RouteConfig[]>(
     activities[activityName] = Component as ActivityComponentType<
       Record<string, unknown>
     >;
-    routeMap[activityName] = route.path;
+    routeMap[activityName] = ACTIVITY_PATHS[route.name];
   });
 
   return { activities, routeMap };

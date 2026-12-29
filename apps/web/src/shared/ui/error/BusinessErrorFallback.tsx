@@ -1,8 +1,7 @@
 import { Button } from '@azit/design-system/button';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { BusinessError } from '@/shared/api/apiHandler';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 
 import * as styles from './BusinessErrorFallback.css';
 import { DEFAULT_FALLBACK, ERROR_FALLBACK_MAP } from './errorFallbackMap';

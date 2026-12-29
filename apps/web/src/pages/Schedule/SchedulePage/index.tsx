@@ -20,8 +20,6 @@ import {
   useState,
 } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { ScheduleSectionLayout } from '@/widgets/ScheduleSectionLayout/ui';
 import { ScheduleListSkeleton } from '@/widgets/Skeleton/ui';
 
@@ -37,6 +35,7 @@ import { userQueries } from '@/entities/User/api/queries';
 import { RoundProfileImage } from '@/entities/User/ui/RoundProfileImage';
 
 import { formatDate } from '@/shared/lib/formatters';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import { scrollContainer } from '@/shared/styles/container.css';
 import type { RunType } from '@/shared/types/schedule';

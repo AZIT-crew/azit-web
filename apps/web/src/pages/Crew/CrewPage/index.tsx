@@ -13,8 +13,6 @@ import {
 import { josa } from 'es-hangul';
 import { useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { crewQueries } from '@/features/Crew/api/queries';
 
 import { scheduleKeys } from '@/entities/Schedule/api/keys';
@@ -27,6 +25,7 @@ import {
 } from '@/shared/constants/member-role';
 import { bridge } from '@/shared/lib/bridge';
 import { copyToClipboard } from '@/shared/lib/clipboard';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
 import { QueryErrorFallback } from '@/shared/ui/error';

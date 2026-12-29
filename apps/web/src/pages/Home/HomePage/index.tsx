@@ -10,8 +10,6 @@ import {
 } from '@tanstack/react-query';
 import { type ComponentProps, useCallback, useEffect, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import {
   POLL_INTERVAL_MS,
   fetchUserPosition,
@@ -26,6 +24,7 @@ import { scheduleEntityQueries as scheduleQueries } from '@/entities/Schedule/ap
 import { ScheduleList } from '@/entities/Schedule/ui/ScheduleList';
 import { userQueries } from '@/entities/User/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { scrollContainer } from '@/shared/styles/container.css';
 import { logo } from '@/shared/styles/logo.css';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';

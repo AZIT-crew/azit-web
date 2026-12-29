@@ -5,8 +5,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useMutation } from '@tanstack/react-query';
 import { useState, useMemo, useRef } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { fetchUserPosition } from '@/widgets/ScheduleAttendance/model/location';
 
 import { postTermAgree } from '@/features/Onboarding/api/postTermAgree';
@@ -15,6 +13,7 @@ import { TermAgreeItem } from '@/features/Onboarding/ui';
 import { ServerError } from '@/shared/api/apiHandler';
 import { postReissueToken } from '@/shared/api/handlers/postReissueToken';
 import { isAuthenticationError } from '@/shared/auth/model/session';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useAuthStore } from '@/shared/store/auth';
 import { AppLayout } from '@/shared/ui/layout';
 

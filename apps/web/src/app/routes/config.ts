@@ -10,6 +10,8 @@ import { LoginRedirectPage } from '@/pages/Login/LoginRedirectPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { SchedulePage } from '@/pages/Schedule/SchedulePage';
 
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
+
 const AppleLinkRedirectPage = lazyImport(
   () => import('@/pages/Login/AppleLinkRedirectPage'),
   'AppleLinkRedirectPage'
@@ -121,200 +123,176 @@ const SettingsCrewNotificationPage = lazyImport(
 export const routes = [
   {
     name: 'LoginPage',
-    path: '/auth',
     element: LoginPage,
     withAuth: false,
   },
   {
     name: 'OnboardingTermAgreePage',
-    path: '/term-agree',
     element: OnboardingTermAgreePage,
     withAuth: true,
   },
   {
     name: 'OnboardingPage',
-    path: '/onboarding',
     element: OnboardingPage,
     withAuth: true,
   },
   {
     name: 'OnboardingCompletePage',
-    path: '/onboarding/complete',
     element: OnboardingCompletePage,
     withAuth: true,
   },
   {
     name: 'LoginRedirectPage',
-    path: '/auth/kakao/callback',
     element: LoginRedirectPage,
     withAuth: false,
   },
   {
     name: 'AppleLinkRedirectPage',
-    path: '/auth/apple/link-callback',
     element: AppleLinkRedirectPage,
     withAuth: true,
   },
   {
     name: 'HomePage',
-    path: '/',
     element: HomePage,
     withAuth: true,
   },
   {
     name: 'HomeNotificationPage',
-    path: '/notification',
     element: HomeNotificationPage,
     withAuth: true,
   },
   {
     name: 'NoticeDetailPage',
-    path: '/notice/:noticeId',
     element: NoticeDetailPage,
     withAuth: true,
   },
   {
     name: 'NoticeListPage',
-    path: '/notice',
     element: NoticeListPage,
     withAuth: true,
   },
   {
     name: 'SchedulePage',
-    path: '/schedule',
     element: SchedulePage,
     withAuth: true,
   },
   {
     name: 'ScheduleCreatePage',
-    path: '/schedule/create',
     element: ScheduleCreatePage,
     withAuth: true,
   },
   {
     name: 'NotFoundPage',
-    path: '/404',
     element: NotFoundPage,
     withAuth: false,
   },
   {
     name: 'Mypage',
-    path: '/mypage',
     element: UserPage,
     withAuth: true,
   },
   {
     name: 'CrewBannedStatusPage',
-    path: '/crew-join/status/banned',
     element: CrewBannedStatusPage,
     withAuth: true,
   },
   {
     name: 'ScheduleDetailPage',
-    path: '/schedule/:id',
     element: ScheduleDetailPage,
     withAuth: true,
   },
   {
     name: 'ScheduleEditPage',
-    path: '/schedule/:id/edit',
     element: ScheduleEditPage,
     withAuth: true,
   },
   {
     name: 'ScheduleMembersPage',
-    path: '/schedule/:id/members',
     element: ScheduleMembersPage,
     withAuth: true,
   },
   {
     name: 'AttendancePage',
-    path: '/crew/:id/attendance',
     element: AttendancePage,
     withAuth: true,
   },
   {
     name: 'AddressSettingPage',
-    path: '/address',
     element: AddressSettingPage,
     withAuth: true,
   },
   {
     name: 'AddressRegisterPage',
-    path: '/address/register',
     element: AddressRegisterPage,
     withAuth: true,
   },
   {
     name: 'AddressSearchPage',
-    path: '/address/search',
     element: AddressSearchPage,
     withAuth: true,
   },
   {
     name: 'AddressEditPage',
-    path: '/address/:id/edit',
     element: AddressEditPage,
     withAuth: true,
   },
   {
     name: 'SettingsTermDetailPage',
-    path: '/term-detail/:termType',
     element: SettingsTermDetailPage,
     withAuth: false,
   },
   {
     name: 'CrewMemberManagePage',
-    path: '/crew/:id/manage',
     element: CrewMemberManagePage,
     withAuth: true,
   },
   {
     name: 'CrewMemberViewPage',
-    path: '/crew/:id/members',
     element: CrewMemberViewPage,
     withAuth: true,
   },
   {
     name: 'ScheduleLocationPage',
-    path: '/schedule/location/search',
     element: ScheduleLocationPage,
     withAuth: true,
   },
   {
     name: 'UserProfileEditPage',
-    path: '/mypage/profile/edit',
     element: UserProfileEditPage,
     withAuth: true,
   },
   {
     name: 'CrewInfoEditPage',
-    path: '/crew/:id/edit',
     element: CrewInfoEditPage,
     withAuth: true,
   },
   {
     name: 'CrewPage',
-    path: '/crew/:id',
     element: CrewPage,
     withAuth: true,
   },
   {
     name: 'SettingsPage',
-    path: '/settings',
     element: SettingsPage,
     withAuth: true,
   },
   {
     name: 'SettingsLoginInfoPage',
-    path: '/settings/login-info',
     element: SettingsLoginInfoPage,
     withAuth: true,
   },
   {
     name: 'SettingsCrewNotificationPage',
-    path: '/settings/crew-notification',
     element: SettingsCrewNotificationPage,
     withAuth: true,
   },
 ] as const satisfies readonly RouteConfig[];
+
+// ACTIVITY_PATHS에 있는 화면이 모두 routes에 등록됐는지 컴파일 타임에 확인해요.
+type UnregisteredActivity = Exclude<
+  ActivityName,
+  (typeof routes)[number]['name']
+>;
+export const _isEveryActivityRegistered: [UnregisteredActivity] extends [never]
+  ? true
+  : UnregisteredActivity = true;

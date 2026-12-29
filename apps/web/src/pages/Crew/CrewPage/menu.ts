@@ -1,8 +1,7 @@
-import type { ActivityName } from '@/app/routes/types';
-
 import type { MemberRole } from '@/entities/User/model';
 
 import { MEMBER_ROLE } from '@/shared/constants/member-role';
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
 import type { MenuGroup } from '@/shared/types/menu';
 
 type Push = (

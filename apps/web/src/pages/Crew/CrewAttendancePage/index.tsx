@@ -4,8 +4,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { ScheduleSectionLayout } from '@/widgets/ScheduleSectionLayout/ui';
 
 import { AttendanceRecordList } from '@/features/Crew/ui';
@@ -13,6 +11,7 @@ import { AttendanceRecordList } from '@/features/Crew/ui';
 import { userQueries } from '@/entities/User/api/queries';
 
 import { formatDate } from '@/shared/lib/formatters';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import { scrollContainer } from '@/shared/styles/container.css';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';

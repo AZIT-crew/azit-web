@@ -4,8 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { getAuthRedirect } from '@/app/routes/authPolicy';
 import { routes } from '@/app/routes/config';
-import { useFlow } from '@/app/routes/stackflow';
-import type { ActivityName } from '@/app/routes/types';
 
 import {
   isAuthenticationError,
@@ -13,6 +11,8 @@ import {
   SessionChangedError,
 } from '@/shared/auth/model/session';
 import { KAKAO_LINK_ACCOUNT_STATE } from '@/shared/constants/auth';
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { getQueryParam } from '@/shared/lib/url';
 import { useAuthStore } from '@/shared/store/auth';
 import { QueryErrorFallback } from '@/shared/ui/error';

@@ -9,14 +9,13 @@ import {
 } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { userQueries } from '@/entities/User/api/queries';
 import type { UpdateOptionalTermsRequest } from '@/entities/User/model';
 
 import { BusinessError } from '@/shared/api/apiHandler';
 import { useWithdraw } from '@/shared/auth/model';
 import { bridge } from '@/shared/lib/bridge';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useAuthStore } from '@/shared/store/auth';
 import type { MenuGroup } from '@/shared/types/menu';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';

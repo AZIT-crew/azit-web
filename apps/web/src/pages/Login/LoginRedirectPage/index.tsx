@@ -3,11 +3,10 @@ import { Button } from '@azit/design-system/button';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { userQueries } from '@/entities/User/api/queries';
 
 import { useKakaoCode } from '@/shared/auth/model/useKakaoCode';
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { toastError } from '@/shared/ui/toast';
 
 import * as styles from './index.css';

@@ -4,8 +4,6 @@ import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { useFlow } from '@/app/routes/stackflow';
-
 import { NotificationList } from '@/widgets/Notification/ui';
 
 import { notificationPreviewQueries } from '@/entities/Notification/api/queries';
@@ -18,6 +16,7 @@ import type { NotificationItem } from '@/entities/Notification/model/types';
 import { getMyCrews } from '@/entities/User/api/getMyCrews';
 import { userQueries } from '@/entities/User/api/queries';
 
+import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useStack } from '@/shared/lib/stackflow/useStack';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';

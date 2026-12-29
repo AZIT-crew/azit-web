@@ -6,8 +6,10 @@ const { pop, replace, activities } = vi.hoisted(() => ({
   replace: vi.fn(),
   activities: [] as { exitedBy?: object }[],
 }));
-vi.mock('@/app/routes/stackflow', () => ({
-  actions: { getStack: () => ({ activities }) },
+vi.mock('@stackflow/react', () => ({
+  useStack: () => ({ activities }),
+}));
+vi.mock('./useFlow', () => ({
   useFlow: () => ({ pop, replace }),
 }));
 beforeEach(() => {

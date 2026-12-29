@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ActivityName } from '@/shared/lib/stackflow/activityPaths';
+
 import { getAuthRedirect } from './authPolicy';
-import type { ActivityName } from './types';
 describe('회원 상태와 경로 접근', () => {
   it.each([
     'HomePage',
