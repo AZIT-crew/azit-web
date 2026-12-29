@@ -46,63 +46,86 @@ src/
 
 ## 디렉토리 구조
 
+> `pages`·`widgets`·`features`·`entities`의 슬라이스 디렉토리는 모두 **PascalCase**다. (`azit-convention/filename-convention`이 검사)
+
 ### entities/
 
-| 디렉토리    | 도메인        |
-| ----------- | ------------- |
-| `Address/`  | 주소록        |
-| `Crew/`     | 크루(팀) 관리 |
-| `Schedule/` | 일정/이벤트   |
-| `location/` | 지오로케이션  |
-| `user/`     | 유저 프로필   |
+| 디렉토리        | 도메인        |
+| --------------- | ------------- |
+| `Address/`      | 주소록        |
+| `Crew/`         | 크루(팀) 관리 |
+| `Location/`     | 지오로케이션  |
+| `Notification/` | 알림          |
+| `Schedule/`     | 일정/이벤트   |
+| `User/`         | 유저 프로필   |
 
-> **주의:** 모든 엔티티 디렉토리명은 PascalCase (`Crew`, `Schedule` 등). import 시 대소문자 일치 필수.
+### features/
+
+`Address`, `Crew`, `Onboarding`, `Schedule`
+
+도메인 단위로 하나의 슬라이스를 두고, 세부 기능은 슬라이스 안의 `api/`, `model/`, `ui/` 파일로 나눈다. (예전 `schedule-create`, `crew-join` 같은 kebab-case 슬라이스는 없다.)
+
+### widgets/
+
+`Notification`, `ScheduleAttendance`, `ScheduleForm`, `ScheduleSectionLayout`, `Skeleton`, `User`
 
 ### pages/ (도메인별 그룹)
 
 ```
 pages/
-├── Address/          # AddressSettingPage, AddressRegisterPage, AddressSearchPage, AddressEditPage
-├── Crew/             # CrewPage, CrewInfoEditPage, CrewMemberManagePage, CrewMemberViewPage, CrewAttendancePage, CrewBannedStatusPage
-├── Onboarding/       # OnboardingPage, OnboardingTermAgreePage, OnboardingCompletePage
-├── Schedule/         # SchedulePage, ScheduleDetailPage, ScheduleCreatePage, ScheduleEditPage, ScheduleMembersPage, ScheduleLocationPage
-├── Settings/         # SettingsPage, SettingsNotificationPage, SettingsTermDetailPage
-├── HomePage/
-├── LoginPage/
-├── UserPage/
-├── UserProfileEditPage/
-├── NotFoundPage/
-├── HomeNotificationPage/
-└── LoginRedirectPage/     # Kakao OAuth 콜백
+├── Address/      # AddressSettingPage, AddressRegisterPage, AddressSearchPage, AddressEditPage
+├── Crew/         # CrewPage, CrewInfoEditPage, CrewMemberManagePage, CrewMemberViewPage, CrewAttendancePage, CrewBannedStatusPage
+├── Home/         # HomePage, HomeNotificationPage, NoticeListPage, NoticeDetailPage
+├── Login/        # LoginPage, LoginRedirectPage(Kakao OAuth 콜백), AppleLinkRedirectPage
+├── Onboarding/   # OnboardingPage, OnboardingTermAgreePage, OnboardingCompletePage
+├── Schedule/     # SchedulePage, ScheduleDetailPage, ScheduleCreatePage, ScheduleEditPage, ScheduleMembersPage, ScheduleLocationPage
+├── Settings/     # SettingsPage, SettingsLoginInfoPage, SettingsCrewNotificationPage, SettingsTermDetailPage
+├── User/         # UserPage, UserProfileEditPage
+└── NotFoundPage/
 ```
 
-### features/ (kebab-case)
+### shared/ui/
 
-`auth`, `address`, `term-agree`  
-`crew-create`, `crew-join`, `crew-join-status`, `crew-confirm-status`, `crew-manage`  
-`schedule`, `schedule-check-in`, `schedule-create`, `schedule-edit`, `schedule-manage`, `schedule-participate`
+`shared/ui` 하위 디렉토리는 **kebab-case**다. (`async-boundary`, `bottom-sheet`, `naver-map` 등)
+
+---
+
+## FSD import 규칙
+
+상위 레이어만 하위 레이어를 import할 수 있다: `app → pages → widgets → features → entities → shared`
+
+- **`app`은 어떤 레이어도 import할 수 없다.** 화면 이동은 `@/shared/lib/stackflow/useFlow`, 화면 이름 타입은 `@/shared/lib/stackflow/activityPaths`의 `ActivityName`을 쓴다. (`@/app/routes/stackflow`를 import하면 shared → app → pages 순환이 생긴다)
+- `@/features/{Slice}`는 `pages/{Slice}`, `features/{Slice}`, `widgets/`에서만 import한다.
+- `@/widgets/{Slice}`, `@/entities/{Slice}`는 다른 슬라이스에서 import하지 않는다.
 
 ---
 
 ## 라우팅
 
-- **파일:** `src/app/routes/config.ts`
+- **화면 이름·경로:** `src/shared/lib/stackflow/activityPaths.ts` (`ACTIVITY_PATHS`, `ActivityName`)
+- **화면 컴포넌트 연결:** `src/app/routes/config.ts` (`{ name, element, withAuth }`)
 - **방식:** Stackflow 기반 스택 네비게이션 (앱처럼 동작)
-- **코드 스플리팅:** `lazyImport()` 유틸로 모든 페이지 lazy load
+- **이동:** `useFlow()` (`@/shared/lib/stackflow/useFlow`), 뒤로 가기 대체 경로가 필요하면 `useStack().pop(fallback)`
+- **코드 스플리팅:** 1탭 페이지 외에는 `lazyImport()`로 lazy load
 - **인증 가드:** `withAuth: true` 라우트는 `withAuth.tsx` HOC가 처리
 
-라우트 추가 시 `config.ts`에 `{ name, path, element, withAuth }` 형식으로 추가.
+라우트 추가 시 `activityPaths.ts`에 이름·경로를, `config.ts`에 컴포넌트를 함께 등록한다. 한쪽만 등록하면 `config.ts`에서 타입 에러가 난다.
 
 ---
 
 ## API 레이어
 
 ```
-shared/api/apiClient.ts   # ky 기반 HTTP 클라이언트
-shared/api/apiTypes.ts    # openapi-typescript 자동 생성 (수동 수정 금지)
-shared/api/models/        # 도메인별 요청/응답 모델
-shared/queries/           # TanStack Query 커스텀 훅 (도메인별 파일)
+shared/api/apiClient.ts       # ky 기반 HTTP 클라이언트
+shared/api/apiTypes.ts        # openapi-typescript 자동 생성 (수동 수정 금지)
+shared/api/models/            # 도메인별 요청/응답 모델
+{entities|features}/{Slice}/api/
+  ├── get|post|put|patch|delete|update{Name}.ts   # 요청 함수 (HTTP 동사 prefix, 파일명 = export 이름)
+  ├── keys.ts                 # 쿼리 키
+  └── queries.ts              # TanStack Query 훅/옵션
 ```
+
+- 조회는 `useSuspenseQuery` 계열 + `AsyncBoundary`로 처리한다. (`useQuery` 등은 lint:strict에서 막힘)
 
 - 토큰: Bearer 자동 주입 → 401 시 네이티브 브릿지로 갱신 → 재시도
 - 403 `INVALID_MEMBER_STATUS` → 크루 강퇴 상태 페이지로 리다이렉트
@@ -122,15 +145,16 @@ shared/queries/           # TanStack Query 커스텀 훅 (도메인별 파일)
 
 ## 네이밍 규칙
 
-| 대상            | 규칙                   | 예시                             |
-| --------------- | ---------------------- | -------------------------------- |
-| 컴포넌트 파일   | PascalCase             | `ScheduleListItem.tsx`           |
-| 스타일 파일     | PascalCase + `.css.ts` | `ScheduleListItem.css.ts`        |
-| 유틸/훅 파일    | camelCase              | `useStack.ts`, `hangul.ts`       |
-| 엔티티 디렉토리 | PascalCase             | `Address/`, `Crew/`              |
-| 피처 디렉토리   | kebab-case             | `schedule-create/`, `crew-join/` |
-| 페이지 컴포넌트 | 도메인 + `Page` suffix | `ScheduleDetailPage`             |
-| 쿼리 훅         | `use` + 도메인 + 동작  | `useScheduleDetail`              |
+| 대상                 | 규칙                   | 예시                                 |
+| -------------------- | ---------------------- | ------------------------------------ |
+| 컴포넌트 파일        | PascalCase             | `ScheduleListItem.tsx`               |
+| 스타일 파일          | PascalCase + `.css.ts` | `ScheduleListItem.css.ts`            |
+| 유틸/훅 파일         | camelCase              | `useStack.ts`, `hangul.ts`           |
+| 슬라이스 디렉토리    | PascalCase             | `Address/`, `Crew/`, `ScheduleForm/` |
+| `shared/ui` 디렉토리 | kebab-case             | `async-boundary/`, `bottom-sheet/`   |
+| API 파일             | HTTP 동사 prefix       | `getScheduleDetail.ts`               |
+| 페이지 컴포넌트      | 도메인 + `Page` suffix | `ScheduleDetailPage`                 |
+| 쿼리 훅              | `use` + 도메인 + 동작  | `useScheduleDetail`                  |
 
 ---
 
@@ -140,7 +164,8 @@ shared/queries/           # TanStack Query 커스텀 훅 (도메인별 파일)
 pnpm dev              # API 타입 생성 후 개발 서버 시작
 pnpm build            # tsc 검사 + Vite 빌드
 pnpm typecheck        # tsc --noEmit
-pnpm lint             # ESLint
+pnpm lint             # ESLint (모든 규칙 warning, 에디터 안내용)
+pnpm lint:strict      # CI 차단 규칙만 error로 검사 (FSD import, 네이밍 컨벤션, 에러 처리 구조)
 pnpm test             # Vitest
 pnpm generate:api-types  # OpenAPI → apiTypes.ts 재생성
 ```
@@ -149,23 +174,26 @@ pnpm generate:api-types  # OpenAPI → apiTypes.ts 재생성
 
 ## 공통 유틸 (shared/)
 
-| 파일/훅                              | 용도                     |
-| ------------------------------------ | ------------------------ |
-| `lib/stackflow/useStack.ts`          | Stackflow 네비게이션     |
-| `lib/useFunnel.tsx`                  | 멀티스텝 폼              |
-| `lib/usePullToRefresh.ts`            | 모바일 당겨서 새로고침   |
-| `lib/hangul.ts`                      | 한글 처리 (es-hangul)    |
-| `lib/image.ts`                       | 이미지 S3 업로드         |
-| `store/auth.ts`                      | 인증 토큰/유저 전역 상태 |
-| `store/addressSelection.ts`          | 주소 선택 전역 상태      |
-| `ui/async-boundary/`                 | 에러 바운더리 + Suspense |
-| `ui/navigation/BottomNavigation.tsx` | 하단 네비게이션 바       |
+| 파일/훅                              | 용도                       |
+| ------------------------------------ | -------------------------- |
+| `lib/stackflow/useFlow.ts`           | Stackflow 화면 이동        |
+| `lib/stackflow/useStack.ts`          | 대체 경로가 있는 뒤로 가기 |
+| `lib/stackflow/activityPaths.ts`     | 화면 이름·경로 목록        |
+| `lib/useFunnel.tsx`                  | 멀티스텝 폼                |
+| `lib/usePullToRefresh.ts`            | 모바일 당겨서 새로고침     |
+| `lib/hangul.ts`                      | 한글 처리 (es-hangul)      |
+| `lib/image.ts`                       | 이미지 S3 업로드           |
+| `store/auth.ts`                      | 인증 토큰/유저 전역 상태   |
+| `store/addressSelection.ts`          | 주소 선택 전역 상태        |
+| `ui/async-boundary/`                 | 에러 바운더리 + Suspense   |
+| `ui/navigation/BottomNavigation.tsx` | 하단 네비게이션 바         |
 
 ---
 
 ## 주의사항
 
 - `shared/api/apiTypes.ts`는 자동 생성 파일 — 직접 수정 금지
-- 엔티티 import 경로는 PascalCase 디렉토리명 정확히 사용 (`@/entities/Crew/...`, `@/entities/Schedule/...`)
+- 슬라이스 import 경로는 PascalCase 디렉토리명 정확히 사용 (`@/entities/Crew/...`, `@/features/Schedule/...`)
+- Claude Code로 `apps/web/src` 파일을 수정하면 `.claude/hooks/lint-web-on-edit.sh`가 그 파일에 eslint를 돌려 결과를 돌려준다. 이번 작업과 관련된 경고는 바로 고친다.
 - 페이지 import 경로는 도메인 그룹 포함 (`@/pages/Schedule/ScheduleDetailPage`)
 - `tsconfig.app.json` 경로 별칭: `@/*` → `src/*`
