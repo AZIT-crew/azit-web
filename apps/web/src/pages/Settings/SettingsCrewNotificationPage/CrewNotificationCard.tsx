@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 
 import type { CrewNotificationSetting } from '@/entities/User/model';
+import { isScheduleNotificationEnabled } from '@/entities/User/model/scheduleNotification';
 import { useCrewNotificationSetting } from '@/entities/User/model/useCrewNotificationSetting';
 
 import * as styles from './CrewNotificationCard.css';
@@ -62,8 +63,7 @@ export function CrewNotificationCard({
   const updateSetting = (patch: Parameters<typeof update>[0]) => {
     if (!disabled) update(patch);
   };
-  // 서버는 아직 두 값으로 나눠 저장하므로, 하나라도 켜져 있으면 켜짐으로 보고 함께 바꾼다.
-  const isScheduleEnabled = crew.regularRunEnabled || crew.lightningRunEnabled;
+  const isScheduleEnabled = isScheduleNotificationEnabled(crew);
 
   return (
     <section className={styles.card} aria-label={crew.crewName}>
