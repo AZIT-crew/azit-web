@@ -13,7 +13,10 @@ type Destination =
   | { activityName: 'Mypage' | 'SettingsPage'; params: Record<string, never> }
   | { activityName: 'NoticeDetailPage'; params: { noticeId: string } }
   | { activityName: 'SettingsTermDetailPage'; params: { termType: string } };
-export type NotificationCrewAccess = { crewId: number; leaderOnly?: boolean };
+export interface NotificationCrewAccess {
+  crewId: number;
+  leaderOnly?: boolean;
+}
 export type NotificationTarget = Destination & {
   crewAccess?: NotificationCrewAccess;
 };

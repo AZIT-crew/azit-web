@@ -6,17 +6,17 @@ import {
   type ReactNode,
 } from 'react';
 
-type StepProps<T extends string> = {
+interface StepProps<T extends string> {
   name: T;
   render: (actions: {
     onNext: (context?: unknown) => void;
     onPrev: () => void;
   }) => ReactNode;
-};
+}
 
-type FunnelProps<T extends string> = {
+interface FunnelProps<T extends string> {
   children: ReactElement<StepProps<T>>[];
-};
+}
 
 export const useFunnel = <T extends string>(
   initialStep: T,
@@ -48,7 +48,7 @@ export const useFunnel = <T extends string>(
 
   // 부모의 mutation 상태 변경으로 현재 단계가 다시 마운트되지 않게 한다.
   const Funnel = useMemo(() => {
-    const Step = ({ name, render }: StepProps<T>) => {
+    function Step({ name, render }: StepProps<T>) {
       return (
         <>
           {render({
@@ -57,12 +57,12 @@ export const useFunnel = <T extends string>(
           })}
         </>
       );
-    };
+    }
 
-    const Component = ({ children }: FunnelProps<T>) => {
+    function Component({ children }: FunnelProps<T>) {
       const currentStep = children.find((child) => child.props.name === step);
       return <>{currentStep}</>;
-    };
+    }
     Component.Step = Step;
     return Component;
   }, [step, onNext, onPrev]);

@@ -33,7 +33,10 @@ import { toastError } from '@/shared/ui/toast';
 
 import * as styles from './index.css';
 
-type ScheduleCreateParams = { date?: Date; crewId?: number };
+interface ScheduleCreateParams {
+  date?: Date;
+  crewId?: number;
+}
 
 export function ScheduleCreatePage({
   params,

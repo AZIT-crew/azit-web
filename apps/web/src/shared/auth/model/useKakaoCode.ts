@@ -28,8 +28,8 @@ export const useKakaoCode = ({
   onLinkError,
 }: UseKakaoCodeOptions = {}) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const [invalidAccess, setInvalidAccess] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [isInvalidAccess, setIsInvalidAccess] = useState(false);
 
   const { setSession } = useAuthStore();
   const startedRef = useRef(false);
@@ -40,7 +40,7 @@ export const useKakaoCode = ({
     const state = getQueryParam('state');
 
     if (!code) {
-      setInvalidAccess(true);
+      setIsInvalidAccess(true);
       return;
     }
 
@@ -65,7 +65,7 @@ export const useKakaoCode = ({
 
       setSession(response.result, getAuthDestination(response.result.status));
     } catch (err) {
-      setError(true);
+      setHasError(true);
       console.error('Login failed:', err);
     } finally {
       setIsLoading(false);
@@ -91,5 +91,5 @@ export const useKakaoCode = ({
     }
   };
 
-  return { isLoading, error, invalidAccess };
+  return { isLoading, hasError, isInvalidAccess };
 };

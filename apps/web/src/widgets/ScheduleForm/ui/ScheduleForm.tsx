@@ -76,9 +76,9 @@ export function ScheduleForm({
     toggleGoal,
     toggleParticipants,
     toggleDetail,
-    distanceError,
-    paceError,
-    participantsError,
+    hasDistanceError,
+    hasPaceError,
+    hasParticipantsError,
     pendingAmPm,
     setPendingAmPm,
     pendingHour,
@@ -147,8 +147,8 @@ export function ScheduleForm({
         <ScheduleFormGoalSection
           distance={values.distance}
           pace={values.pace}
-          distanceError={distanceError}
-          paceError={paceError}
+          hasDistanceError={hasDistanceError}
+          hasPaceError={hasPaceError}
           isGoalFilled={isGoalFilled}
           open={openSection === 'goal'}
           onToggle={toggleGoal}
@@ -160,7 +160,7 @@ export function ScheduleForm({
 
         <ScheduleFormParticipantsSection
           maxParticipants={values.maxParticipants}
-          participantsError={participantsError}
+          hasParticipantsError={hasParticipantsError}
           isParticipantsFilled={isParticipantsFilled}
           open={openSection === 'participants'}
           onToggle={toggleParticipants}

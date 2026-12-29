@@ -1,6 +1,6 @@
 export type NetworkLogState = 'pending' | 'success' | 'error';
 
-export type NetworkLogEntry = {
+export interface NetworkLogEntry {
   id: string;
   method: string;
   url: string;
@@ -13,7 +13,7 @@ export type NetworkLogEntry = {
   errorMessage?: string;
   state: NetworkLogState;
   timestamp: Date;
-};
+}
 
 type Listener = () => void;
 

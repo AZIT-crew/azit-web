@@ -10,7 +10,7 @@ import { mockMyCrews } from '../data/member';
 type Membership = Required<components['schemas']['MyCrewResponse']>;
 type Member = Required<components['schemas']['CrewMemberDetailResponse']>;
 type JoinRequest = Required<components['schemas']['JoinRequestMemberResponse']>;
-type CrewState = {
+interface CrewState {
   id: number;
   name: string;
   image: string;
@@ -24,7 +24,7 @@ type CrewState = {
   requests: JoinRequest[];
   dissolved: boolean;
   notifications?: { regularRunEnabled: boolean; lightningRunEnabled: boolean };
-};
+}
 const currentMemberId = 1;
 let crews: CrewState[];
 let nextMemberId: number;

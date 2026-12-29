@@ -10,8 +10,8 @@ import { formatPace } from '@/entities/Schedule/lib/formatter';
 export interface ScheduleFormGoalSectionProps {
   distance: number | null;
   pace: number | null;
-  distanceError: boolean;
-  paceError: boolean;
+  hasDistanceError: boolean;
+  hasPaceError: boolean;
   isGoalFilled: boolean;
   open: boolean;
   onToggle: () => void;
@@ -22,8 +22,8 @@ export interface ScheduleFormGoalSectionProps {
 export const ScheduleFormGoalSection = memo(function ScheduleFormGoalSection({
   distance,
   pace,
-  distanceError,
-  paceError,
+  hasDistanceError,
+  hasPaceError,
   isGoalFilled,
   open,
   onToggle,
@@ -46,7 +46,7 @@ export const ScheduleFormGoalSection = memo(function ScheduleFormGoalSection({
           <div className={styles.fixedWidthInputWrapper160}>
             <div
               className={
-                distanceError
+                hasDistanceError
                   ? styles.unitInputWrapperError
                   : styles.unitInputWrapper
               }
@@ -62,7 +62,7 @@ export const ScheduleFormGoalSection = memo(function ScheduleFormGoalSection({
               />
               <span className={styles.unitSuffix}>km</span>
             </div>
-            {distanceError && (
+            {hasDistanceError && (
               <p className={styles.unitInputErrorMessage}>
                 최대 값 : {DISTANCE_MAX}
               </p>
@@ -75,7 +75,9 @@ export const ScheduleFormGoalSection = memo(function ScheduleFormGoalSection({
             <button
               type="button"
               className={
-                paceError ? styles.paceInputButtonError : styles.paceInputButton
+                hasPaceError
+                  ? styles.paceInputButtonError
+                  : styles.paceInputButton
               }
               onClick={onPaceClick}
             >

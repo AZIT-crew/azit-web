@@ -15,33 +15,33 @@ export interface UseKakaoPostcodeOptions {
 export function useKakaoPostcode({ onComplete }: UseKakaoPostcodeOptions) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const completeRef = useRef(onComplete);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     completeRef.current = onComplete;
   }, [onComplete]);
   useEffect(() => {
     let cancelled = false;
-    setLoaded(false);
-    setError(false);
+    setIsLoaded(false);
+    setHasError(false);
     loadKakaoPostcodeScript()
       .then(() => {
-        if (!cancelled) setLoaded(true);
+        if (!cancelled) setIsLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) setHasError(true);
       });
     return () => {
       cancelled = true;
     };
   }, [attempt]);
   useEffect(() => {
-    if (!loaded || !wrapRef.current) return;
+    if (!isLoaded || !wrapRef.current) return;
     const element = wrapRef.current;
     const Postcode = window.kakao?.Postcode;
     if (!Postcode) {
-      setError(true);
+      setHasError(true);
       return;
     }
     try {
@@ -62,16 +62,16 @@ export function useKakaoPostcode({ onComplete }: UseKakaoPostcodeOptions) {
         height: '100%',
       }).embed(element);
     } catch {
-      setError(true);
+      setHasError(true);
     }
     return () => {
       element.replaceChildren();
     };
-  }, [loaded, attempt]);
+  }, [isLoaded, attempt]);
   return {
     wrapRef,
-    isLoading: !loaded && !error,
-    error,
+    isLoading: !isLoaded && !hasError,
+    hasError,
     retry: () => setAttempt((value) => value + 1),
   };
 }

@@ -2,17 +2,17 @@ import { bridge } from '@/shared/lib/bridge';
 import { getDistanceInMeters } from '@/shared/lib/geo';
 import { toastError } from '@/shared/ui/toast';
 
-export type UserPosition = {
+export interface UserPosition {
   lat: number;
   lng: number;
-};
+}
 
 export const ACTIVATION_RADIUS_METERS = 1000;
 export const POLL_INTERVAL_MS = 60_000;
 
-export type FetchUserPositionOptions = {
+export interface FetchUserPositionOptions {
   showErrorToast?: boolean;
-};
+}
 
 export const fetchUserPosition = async (
   options?: FetchUserPositionOptions

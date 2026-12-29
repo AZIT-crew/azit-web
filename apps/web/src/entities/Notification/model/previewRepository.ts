@@ -1,8 +1,5 @@
-import {
-  mockNoticeDetails,
-  mockNotificationList,
-} from '../model/previewFixtures';
-import type { NoticeDetail, NotificationItem } from '../model/types';
+import { mockNoticeDetails, mockNotificationList } from './previewFixtures';
+import type { NoticeDetail, NotificationItem } from './types';
 
 // 알림함/읽음/공지 API 계약이 없는 동안 사용하는 화면 미리보기 저장소다.
 // HTTP 경로나 백엔드 응답 계약을 정의하지 않는다. 새로고침하면 초기화된다.

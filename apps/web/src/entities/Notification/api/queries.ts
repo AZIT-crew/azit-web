@@ -4,7 +4,7 @@ import {
   getPreviewNotifications,
   getPreviewNotice,
   getPreviewNotices,
-} from './previewRepository';
+} from '../model/previewRepository';
 
 export const notificationPreviewQueries = {
   all: ['notification-preview'] as const,

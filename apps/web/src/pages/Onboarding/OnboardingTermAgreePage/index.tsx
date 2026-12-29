@@ -20,14 +20,15 @@ import { AppLayout } from '@/shared/ui/layout';
 
 import * as styles from './index.css';
 
-type TermsState = {
-  serviceTermsAgreed: boolean;
-  privacyPolicyAgreed: boolean;
-  locationServiceAgreed: boolean;
-  thirdPartyInfoAgreed: boolean;
-  marketingTermsAgreed: boolean;
-  notificationTermsAgreed: boolean;
-};
+type TermKey =
+  | 'serviceTermsAgreed'
+  | 'privacyPolicyAgreed'
+  | 'locationServiceAgreed'
+  | 'thirdPartyInfoAgreed'
+  | 'marketingTermsAgreed'
+  | 'notificationTermsAgreed';
+
+type TermsState = Record<TermKey, boolean>;
 
 const TERM_LIST = [
   {
@@ -72,16 +73,16 @@ const TERM_ID_TO_TERM_TYPE: Record<string, string> = {
 export function OnboardingTermAgreePage() {
   const { push } = useFlow();
   const submittingRef = useRef(false);
-  const [termsSaved, setTermsSaved] = useState(false);
+  const [isTermsSaved, setIsTermsSaved] = useState(false);
   const agreementMutation = useMutation({
     mutationFn: async () => {
-      if (!termsSaved) {
+      if (!isTermsSaved) {
         await postTermAgree({
           ...terms,
           marketingTermsAgreed: false,
           notificationTermsAgreed: false,
         });
-        setTermsSaved(true);
+        setIsTermsSaved(true);
       }
       try {
         const response = await postReissueToken();
@@ -164,7 +165,7 @@ export function OnboardingTermAgreePage() {
           </div>
           <div
             className={styles.termsSection}
-            inert={agreementMutation.isPending || termsSaved}
+            inert={agreementMutation.isPending || isTermsSaved}
           >
             <div className={styles.allAgreeItem}>
               <Checkbox
