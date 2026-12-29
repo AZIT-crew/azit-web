@@ -13,18 +13,7 @@ interface AttendanceRecordListItemProps {
 export function AttendanceRecordListItem({
   record,
 }: AttendanceRecordListItemProps) {
-  const getBadgeStyle = () => {
-    if (record.status === 'ABSENT') return styles.badge.absent;
-    return record.runType === 'LIGHTNING'
-      ? styles.badge.lightning
-      : styles.badge.regular;
-  };
-
-  const getBadgeText = () => {
-    if (record.status === 'ABSENT') return '결석';
-    return record.runType === 'LIGHTNING' ? '번개런' : '정기런';
-  };
-
+  const isAbsent = record.status === 'ABSENT';
   const meetingAt = new Date(record.meetingAt!);
 
   return (
@@ -35,7 +24,11 @@ export function AttendanceRecordListItem({
       </div>
       <div className={styles.contentContainer}>
         <div className={styles.badgeRow}>
-          <span className={getBadgeStyle()}>{getBadgeText()}</span>
+          <span
+            className={isAbsent ? styles.badge.absent : styles.badge.attended}
+          >
+            {isAbsent ? '결석' : '출석'}
+          </span>
         </div>
         <p className={styles.title}>{record.title}</p>
         <div className={styles.detailsContainer}>

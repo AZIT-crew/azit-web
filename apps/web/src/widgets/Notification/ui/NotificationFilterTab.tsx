@@ -10,8 +10,7 @@ interface NotificationFilterTabProps {
 const FILTERS: { label: string; value: NotificationCategory }[] = [
   { label: '전체', value: 'all' },
   { label: '공지', value: 'notice' },
-  { label: '정기런', value: 'REGULAR' },
-  { label: '번개런', value: 'LIGHTNING' },
+  { label: '모임', value: 'schedule' },
 ];
 
 export function NotificationFilterTab({

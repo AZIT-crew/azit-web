@@ -17,7 +17,7 @@ export const mockMyCrews = {
   result: [
     {
       crewId: 1,
-      crewName: '한강 러너스',
+      crewName: '한강 크루',
       crewImageUrl: '/icons/icon-crew-default.svg',
       memberRole: 'LEADER',
       memberStatus: 'JOINED',
@@ -25,7 +25,7 @@ export const mockMyCrews = {
     },
     {
       crewId: 2,
-      crewName: '새벽 달리기 모임',
+      crewName: '새벽 모임',
       crewImageUrl: '/icons/icon-crew-default.svg',
       memberRole: 'MEMBER',
       memberStatus: 'JOINED',
@@ -43,8 +43,8 @@ export const mockAttendances = {
     attendanceLogs: [
       {
         scheduleId: 10,
-        crewName: '한강 러너스',
-        title: '정기 러닝',
+        crewName: '한강 크루',
+        title: '주말 모임',
         runType: 'REGULAR',
         meetingAt: '2026-11-01T09:00:00',
         placeName: '반포 한강 공원',
@@ -54,8 +54,8 @@ export const mockAttendances = {
       },
       {
         scheduleId: 11,
-        crewName: '한강 러너스',
-        title: '번개 러닝',
+        crewName: '한강 크루',
+        title: '저녁 모임',
         runType: 'LIGHTNING',
         meetingAt: '2026-11-05T09:00:00',
         placeName: '반포 한강 공원',
@@ -65,8 +65,8 @@ export const mockAttendances = {
       },
       {
         scheduleId: 12,
-        crewName: '한강 러너스',
-        title: '정기 러닝',
+        crewName: '한강 크루',
+        title: '주말 모임',
         runType: 'REGULAR',
         meetingAt: '2026-11-10T09:00:00',
         placeName: '반포 한강 공원',

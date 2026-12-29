@@ -30,7 +30,7 @@ const input = {
   distance: 5,
   pace: 4,
   maxParticipants: 5,
-  description: '함께 달려요',
+  description: '함께해요',
   supplies: ['물'],
 } satisfies components['schemas']['CreateScheduleRequest'];
 
@@ -202,7 +202,7 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     expect(await result(`${crew}?yearMonth=2026-12`)).toEqual([]);
     expect(await result(`${crew}?startDate=2026-12-01`)).toHaveLength(2);
     expect(await result('/crews/2/schedules')).toEqual([
-      expect.objectContaining({ scheduleId: 3, title: '새벽 달리기' }),
+      expect.objectContaining({ scheduleId: 3, title: '새벽 모임' }),
     ]);
     await expectError(`${crew}/3`, 'GET', 'SCHEDULE_NOT_FOUND', undefined, 404);
     await expectError(
@@ -218,7 +218,7 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     await send(crew, 'POST', { ...input, meetingAt: '2026-11-18 11:00:00' });
     await send(crew, 'POST', {
       ...input,
-      title: '더 이른 번개런',
+      title: '더 이른 모임',
       runType: 'LIGHTNING',
     });
     expect(await result(`${crew}?date=2026-11-18`)).toEqual([

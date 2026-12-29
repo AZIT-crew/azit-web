@@ -107,12 +107,10 @@ export function ScheduleCalendar({
           const schedule = scheduleData?.find((item) =>
             dayjs(item.date).isSame(date, 'day')
           );
-          const hasLightning = schedule?.hasLightning;
-          const hasRegular = schedule?.hasRegular;
+          const hasSchedule = schedule?.hasRegular || schedule?.hasLightning;
           return (
             <div className={styles.tileContainer}>
-              {hasRegular && <div className={styles.regularTile} />}
-              {hasLightning && <div className={styles.lightningTile} />}
+              {hasSchedule && <div className={styles.scheduleTile} />}
             </div>
           );
         }}

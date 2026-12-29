@@ -4,13 +4,8 @@ export function ScheduleDetailSkeleton() {
   return (
     <>
       <div className={styles.mainContainer}>
-        {/* Header Section: chips + title + leader */}
+        {/* Header Section: title + leader */}
         <div className={styles.headerSection}>
-          <div className={styles.tagRow}>
-            <div className={styles.tagLine} />
-            <div className={styles.tagLine} />
-            <div className={styles.tagLine} />
-          </div>
           <div className={styles.titleLine} />
           <div className={styles.leaderRow}>
             <div className={styles.avatar} />

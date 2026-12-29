@@ -23,7 +23,7 @@ export function NotificationListItem({
       className={clsx(styles.itemContainer, !item.isRead && styles.unread)}
       disabled={disabled}
       aria-busy={isOpening || undefined}
-      aria-label={`${item.isRead ? '읽음' : '읽지 않음'} ${item.kind === 'crew-schedule' ? `${item.runType === 'REGULAR' ? '정기런' : '번개런'} ${item.crewName}` : item.title} ${item.description} ${item.date}`}
+      aria-label={`${item.isRead ? '읽음' : '읽지 않음'} ${item.kind === 'crew-schedule' ? item.crewName : item.title} ${item.description} ${item.date}`}
       data-notification-id={item.id}
       onClick={() => onClick(item)}
     >
@@ -44,18 +44,6 @@ export function NotificationListItem({
           )}
           <div className={styles.textWrapper}>
             <div className={styles.titleRow}>
-              {item.kind === 'crew-schedule' && item.runType && (
-                <span
-                  className={clsx(
-                    styles.runTypeChip,
-                    item.runType === 'REGULAR'
-                      ? styles.runTypeChipRegular
-                      : styles.runTypeChipLightning
-                  )}
-                >
-                  {item.runType === 'REGULAR' ? '정기런' : '번개런'}
-                </span>
-              )}
               <span className={styles.titleText}>
                 {item.kind === 'crew-schedule' ? item.crewName : item.title}
               </span>

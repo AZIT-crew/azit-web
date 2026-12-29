@@ -24,11 +24,7 @@ import {
   ScheduleParticipantList,
 } from '@/features/Schedule/ui';
 
-import {
-  formatDistance,
-  formatMeetTime,
-  formatPace,
-} from '@/entities/Schedule/lib/formatter';
+import { formatMeetTime } from '@/entities/Schedule/lib/formatter';
 import type { CrewScheduleDetailResponse } from '@/entities/Schedule/model/schedule.model';
 import { userQueries } from '@/entities/User/api/queries';
 
@@ -50,9 +46,6 @@ const transformScheduleDetail = (detail: CrewScheduleDetailResponse) => {
   const { date, time } = formatMeetTime(detail.meetingAt);
 
   return {
-    runType: detail.runType,
-    distance: formatDistance(detail.distance),
-    pace: formatPace(detail.pace),
     title: detail.title,
     creatorName: detail.creatorNickname,
     creatorRole: detail.creatorRole,
@@ -189,9 +182,6 @@ function ScheduleDetailContent({
       />
       <div className={styles.mainContainer}>
         <ScheduleDetailHeaderSection
-          runType={scheduleDetailViewData.runType}
-          distance={scheduleDetailViewData.distance}
-          pace={scheduleDetailViewData.pace}
           title={scheduleDetailViewData.title}
           creatorName={scheduleDetailViewData.creatorName}
           creatorProfileImageUrl={scheduleDetailViewData.creatorProfileImageUrl}

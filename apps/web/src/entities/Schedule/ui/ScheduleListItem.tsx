@@ -1,41 +1,8 @@
-import { Chip } from '@azit/design-system/chip';
 import { ClockIcon, MarkerPinIcon, UsersIcon } from '@azit/design-system/icon';
 
-import {
-  RUN_TYPE_CHIP_TYPE_MAP,
-  RUN_TYPE_LABEL,
-} from '@/shared/constants/run-type';
-
-import {
-  formatDistance,
-  formatMeetingListDate,
-  formatPace,
-} from '@/entities/Schedule/lib/formatter';
+import { formatMeetingListDate } from '@/entities/Schedule/lib/formatter';
 import type { ScheduleListItem as ScheduleListItemType } from '@/entities/Schedule/model/schedule.types';
 import * as styles from '@/entities/Schedule/styles/ScheduleListItem.css.ts';
-
-const buildTags = (
-  item: ScheduleListItemType
-): { label: string; type: 'primary' | 'secondary' | 'gray' }[] => {
-  const tags: { label: string; type: 'primary' | 'secondary' | 'gray' }[] = [];
-  if (item.runType) {
-    tags.push({
-      label:
-        RUN_TYPE_LABEL[item.runType as keyof typeof RUN_TYPE_LABEL] ??
-        item.runType,
-      type:
-        RUN_TYPE_CHIP_TYPE_MAP[
-          item.runType as keyof typeof RUN_TYPE_CHIP_TYPE_MAP
-        ] ?? 'secondary',
-    });
-  }
-  if (item.distance != null)
-    tags.push({ label: formatDistance(item.distance), type: 'gray' });
-  if (item.pace != null) {
-    tags.push({ label: formatPace(item.pace), type: 'gray' });
-  }
-  return tags;
-};
 
 interface ScheduleListItemProps {
   item: ScheduleListItemType;
@@ -44,7 +11,6 @@ interface ScheduleListItemProps {
 
 export function ScheduleListItem({ item, handleClick }: ScheduleListItemProps) {
   const { month, day, time } = formatMeetingListDate(item.meetingAt);
-  const tags = buildTags(item);
 
   const current = item.currentParticipants ?? 0;
   const max = item.maxParticipants ?? 0;
@@ -67,13 +33,6 @@ export function ScheduleListItem({ item, handleClick }: ScheduleListItemProps) {
         <p className={styles.day}>{day}</p>
       </div>
       <div className={styles.contentContainer}>
-        <div className={styles.tagsContainer}>
-          {tags.map((tag, index) => (
-            <Chip key={index} type={tag.type}>
-              {tag.label}
-            </Chip>
-          ))}
-        </div>
         <p className={styles.title}>{item.title ?? ''}</p>
         <div className={styles.detailsContainer}>
           <div className={styles.detailItem}>

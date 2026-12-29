@@ -80,7 +80,7 @@ describe('알림 이동 대상과 권한', () => {
       getNotificationTarget({ ...base, kind: 'notice', noticeId: 1 })
     ).toEqual({ activityName: 'NoticeDetailPage', params: { noticeId: '1' } });
   });
-  it('공지 필터에 가입 요청 등 시스템 알림을 섞지 않고 런 종류도 분리한다', () => {
+  it('공지 필터에 가입 요청 등 시스템 알림을 섞지 않고 모임 알림만 따로 모은다', () => {
     const items: NotificationItem[] = [
       ...mockNotificationList,
       { ...base, kind: 'join-request', crewId: 1 },
@@ -90,10 +90,7 @@ describe('알림 이동 대상과 권한', () => {
       ['4']
     );
     expect(
-      filterNotifications(items, 'REGULAR').map((item) => item.id)
-    ).toEqual(['1']);
-    expect(
-      filterNotifications(items, 'LIGHTNING').map((item) => item.id)
-    ).toEqual(['2', '3']);
+      filterNotifications(items, 'schedule').map((item) => item.id)
+    ).toEqual(['1', '2', '3']);
   });
 });

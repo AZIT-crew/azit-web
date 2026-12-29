@@ -62,6 +62,9 @@ export function CrewNotificationCard({
   const updateSetting = (patch: Parameters<typeof update>[0]) => {
     if (!disabled) update(patch);
   };
+  // 서버는 아직 두 값으로 나눠 저장하므로, 하나라도 켜져 있으면 켜짐으로 보고 함께 바꾼다.
+  const isScheduleEnabled = crew.regularRunEnabled || crew.lightningRunEnabled;
+
   return (
     <section className={styles.card} aria-label={crew.crewName}>
       <div className={styles.row}>
@@ -73,38 +76,15 @@ export function CrewNotificationCard({
           />
           <div className={styles.crewTextWrapper}>
             <span className={styles.crewName}>{crew.crewName}</span>
-            <span className={styles.crewMeta}>전체알림</span>
+            <span className={styles.crewMeta}>모임 알림</span>
           </div>
         </div>
         <ToggleSwitch
-          checked={crew.allEnabled}
-          label={`${crew.crewName} 전체알림`}
+          checked={isScheduleEnabled}
+          label={`${crew.crewName} 모임 알림`}
           onChange={(enabled) => updateSetting({ allEnabled: enabled })}
           disabled={disabled || isPending}
           isLoading={isPending && variables?.allEnabled != null}
-        />
-      </div>
-      <div className={styles.divider} aria-hidden />
-      <div className={styles.row}>
-        <span className={styles.itemLabel}>정기런 알림</span>
-        <ToggleSwitch
-          checked={crew.regularRunEnabled}
-          label={`${crew.crewName} 정기런 알림`}
-          onChange={(enabled) => updateSetting({ regularRunEnabled: enabled })}
-          disabled={disabled || isPending}
-          isLoading={isPending && variables?.regularRunEnabled != null}
-        />
-      </div>
-      <div className={styles.row}>
-        <span className={styles.itemLabel}>번개런 알림</span>
-        <ToggleSwitch
-          checked={crew.lightningRunEnabled}
-          label={`${crew.crewName} 번개런 알림`}
-          onChange={(enabled) =>
-            updateSetting({ lightningRunEnabled: enabled })
-          }
-          disabled={disabled || isPending}
-          isLoading={isPending && variables?.lightningRunEnabled != null}
         />
       </div>
     </section>

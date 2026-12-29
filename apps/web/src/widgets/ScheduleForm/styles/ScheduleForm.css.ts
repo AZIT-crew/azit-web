@@ -99,23 +99,6 @@ export const fakeInputPlaceholder = style([
   },
 ]);
 
-export const runTypeWrapper = style({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  gap: 8,
-  width: '100%',
-});
-
-export const runTypeChipButton = style([
-  typography.body.b2,
-  {
-    display: 'flex',
-    gap: 6,
-    fontSize: '15px',
-  },
-]);
-
 export const dateInputHidden = style({
   position: 'absolute',
   opacity: 0,
@@ -180,23 +163,6 @@ export const unitInputWrapperError = style({
   backgroundColor: vars.colors.white,
 });
 
-export const paceInputButton = style([unitInputWrapper, { cursor: 'pointer' }]);
-
-export const paceInputButtonError = style([
-  unitInputWrapperError,
-  { cursor: 'pointer' },
-]);
-
-export const fixedWidthInputWrapper160 = style({
-  width: 160,
-  flexShrink: 0,
-});
-
-export const fixedWidthInputWrapper72 = style({
-  width: 72,
-  flexShrink: 0,
-});
-
 export const unitInputErrorMessage = style([
   typography.body.b3,
   {
@@ -230,16 +196,6 @@ export const unitInput = style([
         color: vars.colors.gray30,
       },
     },
-  },
-]);
-
-export const unitInputPlaceholder = style([
-  typography.body.b2,
-  {
-    flex: 1,
-    minWidth: 0,
-    color: vars.colors.gray30,
-    textAlign: 'right',
   },
 ]);
 
@@ -398,16 +354,6 @@ export const timePickerRow = style({
 });
 
 export const timePickerColumn = style({
-  flex: 1,
-});
-
-export const pacePickerRow = style({
-  display: 'flex',
-  width: '100%',
-  padding: '8px 0',
-});
-
-export const pacePickerColumn = style({
   flex: 1,
 });
 

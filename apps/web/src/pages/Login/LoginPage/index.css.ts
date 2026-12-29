@@ -24,7 +24,7 @@ export const logoWrapper = style({
 
 export const logoImage = style({
   width: 182,
-  height: 112,
+  height: 67,
   objectFit: 'contain',
 });
 

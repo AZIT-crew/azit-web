@@ -1,6 +1,4 @@
-import type { RunType } from '@/shared/types/schedule';
-
-export type NotificationCategory = 'all' | 'notice' | 'REGULAR' | 'LIGHTNING';
+export type NotificationCategory = 'all' | 'notice' | 'schedule';
 
 export type NotificationKind =
   | 'crew-schedule'
@@ -24,7 +22,6 @@ export interface CrewScheduleNotificationItem extends BaseNotificationItem {
   crewId: number;
   crewName: string;
   crewImageUrl: string;
-  runType: RunType;
   description: string;
   scheduleId: number;
 }

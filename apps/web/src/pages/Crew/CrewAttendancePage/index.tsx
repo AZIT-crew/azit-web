@@ -1,5 +1,5 @@
 import { Header } from '@azit/design-system/header';
-import { LightningIcon, PointCoinIcon, XIcon } from '@azit/design-system/icon';
+import { CheckIcon, XIcon } from '@azit/design-system/icon';
 import { AppScreen } from '@stackflow/plugin-basic-ui';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -130,13 +130,7 @@ function AttendanceContent({
   });
 
   const logs = attendance?.attendanceLogs ?? [];
-  const totalPoints = attendance?.totalPoints ?? 0;
-  const regularRunCount = logs.filter(
-    (log) => log.status === 'ATTENDED' && log.runType === 'REGULAR'
-  ).length;
-  const lightningRunCount = logs.filter(
-    (log) => log.status === 'ATTENDED' && log.runType === 'LIGHTNING'
-  ).length;
+  const attendedCount = logs.filter((log) => log.status === 'ATTENDED').length;
   const absentCount = logs.filter((log) => log.status === 'ABSENT').length;
 
   return (
@@ -151,30 +145,14 @@ function AttendanceContent({
         <div className={styles.statsCardWrapper}>
           <div className={styles.statsCard}>
             <div className={styles.statItem}>
-              <LightningIcon size={24} color="primary" />
-              <span className={styles.statLabel}>정기런</span>
-              <span className={styles.statValue}>{regularRunCount}회</span>
-            </div>
-            <div className={styles.statItem}>
-              <LightningIcon
-                size={24}
-                color="inherit"
-                style={{ color: styles.lightIconColor }}
-              />
-              <span className={styles.statLabel}>번개런</span>
-              <span className={styles.statValue}>{lightningRunCount}회</span>
+              <CheckIcon size={24} color="primary" />
+              <span className={styles.statLabel}>출석</span>
+              <span className={styles.statValue}>{attendedCount}회</span>
             </div>
             <div className={styles.statItem}>
               <XIcon size={24} style={{ color: styles.xIconColor }} />
               <span className={styles.statLabel}>결석</span>
               <span className={styles.statValue}>{absentCount}회</span>
-            </div>
-            <div className={styles.statItem}>
-              <PointCoinIcon size={24} />
-              <span className={styles.statLabel}>포인트</span>
-              <span className={styles.statValue}>
-                {totalPoints.toLocaleString('ko-KR')}P
-              </span>
             </div>
           </div>
         </div>

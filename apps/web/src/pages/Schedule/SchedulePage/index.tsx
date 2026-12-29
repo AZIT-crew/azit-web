@@ -25,10 +25,7 @@ import { ScheduleListSkeleton } from '@/widgets/Skeleton/ui';
 
 import { scheduleQueries } from '@/features/Schedule/api/queries';
 import { getScheduleSearchDate } from '@/features/Schedule/model/scheduleCalendar';
-import {
-  ScheduleCrewSelectBottomSheet,
-  ScheduleFilterTab,
-} from '@/features/Schedule/ui';
+import { ScheduleCrewSelectBottomSheet } from '@/features/Schedule/ui';
 
 import { ScheduleList } from '@/entities/Schedule/ui';
 import { userQueries } from '@/entities/User/api/queries';
@@ -38,7 +35,6 @@ import { formatDate } from '@/shared/lib/formatters';
 import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import { scrollContainer } from '@/shared/styles/container.css';
-import type { RunType } from '@/shared/types/schedule';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { ScheduleCalendar } from '@/shared/ui/calendar/ui/ScheduleCalendar';
 import { ScheduleWeekCalendar } from '@/shared/ui/calendar/ui/ScheduleWeekCalendar';
@@ -54,8 +50,6 @@ import * as styles from './index.css';
 
 interface ScheduleCrewContentProps {
   crewId: number;
-  activeFilter: RunType;
-  setActiveFilter: (filter: RunType) => void;
   searchDate: string;
   viewDate: Date;
   selectedDate: Date;
@@ -67,8 +61,6 @@ interface ScheduleCrewContentProps {
 
 function ScheduleCrewContent({
   crewId,
-  activeFilter,
-  setActiveFilter,
   searchDate,
   viewDate,
   selectedDate,
@@ -390,12 +382,8 @@ function ScheduleCrewContent({
         }
         scheduleContent={
           <>
-            <ScheduleFilterTab
-              activeFilter={activeFilter}
-              onFilterChange={setActiveFilter}
-            />
             <AsyncBoundary
-              key={`${crewId}-${activeFilter ?? 'ALL'}-${searchDate}`}
+              key={`${crewId}-${searchDate}`}
               suspenseFallback={
                 <div role="status" aria-label="일정 목록을 불러오는 중이에요">
                   <ScheduleListSkeleton />
@@ -410,7 +398,6 @@ function ScheduleCrewContent({
             >
               <ScheduleListSection
                 crewId={crewId}
-                activeFilter={activeFilter}
                 searchDate={searchDate}
                 selectedDate={selectedDate}
               />
@@ -424,19 +411,16 @@ function ScheduleCrewContent({
 
 function ScheduleListSection({
   crewId,
-  activeFilter,
   searchDate,
   selectedDate,
 }: {
   crewId: number;
-  activeFilter: RunType;
   searchDate: string;
   selectedDate: Date;
 }) {
   const { push } = useFlow();
   const { data: scheduleList } = useSuspenseQuery(
     scheduleQueries.getScheduleListQuery(crewId, {
-      runType: activeFilter,
       yearMonth: searchDate.split('-').length === 2 ? searchDate : undefined,
       date: searchDate.split('-').length === 3 ? searchDate : undefined,
     })
@@ -448,7 +432,7 @@ function ScheduleListSection({
       crewId={crewId}
       emptyState={
         <div className={styles.emptyContainer}>
-          <img src="/icons/running-person.svg" alt="" width={64} height={64} />
+          <img src="/icons/calendar.svg" alt="" width={64} height={64} />
           <p className={styles.emptyText}>등록된 일정이 없어요</p>
           <Button
             size="medium"
@@ -470,8 +454,6 @@ function ScheduleListSection({
 }
 
 interface SchedulePageContentProps {
-  activeFilter: RunType;
-  setActiveFilter: (filter: RunType) => void;
   selectedDate: Date;
   viewDate: Date;
   setViewDate: Dispatch<SetStateAction<Date>>;
@@ -484,8 +466,6 @@ interface SchedulePageContentProps {
 }
 
 function SchedulePageContent({
-  activeFilter,
-  setActiveFilter,
   selectedDate,
   viewDate,
   setViewDate,
@@ -622,20 +602,13 @@ function SchedulePageContent({
                     )}
                   </div>
                 }
-                scheduleContent={
-                  <ScheduleFilterTab
-                    activeFilter={activeFilter}
-                    onFilterChange={setActiveFilter}
-                  />
-                }
+                scheduleContent={<ScheduleListSkeleton />}
               />
             </div>
           }
         >
           <ScheduleCrewContent
             crewId={crewId}
-            activeFilter={activeFilter}
-            setActiveFilter={setActiveFilter}
             searchDate={searchDate}
             viewDate={viewDate}
             selectedDate={selectedDate}
@@ -659,16 +632,12 @@ function SchedulePageContent({
             }
             scheduleContent={
               <>
-                <ScheduleFilterTab
-                  activeFilter={activeFilter}
-                  onFilterChange={setActiveFilter}
-                />
                 <ScheduleList
                   items={[]}
                   emptyState={
                     <div className={styles.emptyContainer}>
                       <img
-                        src="/icons/running-person.svg"
+                        src="/icons/calendar.svg"
                         alt=""
                         width={64}
                         height={64}
@@ -711,7 +680,6 @@ function SchedulePageContent({
 }
 
 export function SchedulePage() {
-  const [activeFilter, setActiveFilter] = useState<RunType>(undefined);
   const [isCrewSelectOpen, setIsCrewSelectOpen] = useState(false);
   const [selectedCrewId, setSelectedCrewId] = useState<number | null>(null);
 
@@ -723,10 +691,6 @@ export function SchedulePage() {
     setSelectedDate(date);
     setViewDate(date);
   };
-
-  useEffect(() => {
-    setActiveFilter(undefined);
-  }, [viewDate, selectedDate]);
 
   return (
     <AppScreen>
@@ -753,10 +717,6 @@ export function SchedulePage() {
                     }
                     scheduleContent={
                       <>
-                        <ScheduleFilterTab
-                          activeFilter={activeFilter}
-                          onFilterChange={setActiveFilter}
-                        />
                         <ScheduleListSkeleton />
                       </>
                     }
@@ -766,8 +726,6 @@ export function SchedulePage() {
             }
           >
             <SchedulePageContent
-              activeFilter={activeFilter}
-              setActiveFilter={setActiveFilter}
               selectedDate={selectedDate}
               viewDate={viewDate}
               setViewDate={setViewDate}

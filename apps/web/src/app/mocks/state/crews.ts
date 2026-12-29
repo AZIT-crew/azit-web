@@ -44,9 +44,7 @@ export function resetCrewMocks() {
       memberStatus: membership.memberStatus,
     },
     description:
-      membership.crewId === 1
-        ? '한강에서 함께 달려요!'
-        : '이른 아침 함께 달려요!',
+      membership.crewId === 1 ? '한강에서 함께해요!' : '이른 아침 함께해요!',
     members:
       membership.crewId === 1
         ? structuredClone(mockCrewMembers.result.content)
@@ -77,13 +75,13 @@ export function resetCrewMocks() {
   // 현재 사용자가 아직 가입하지 않은 초대 코드 QA용 크루.
   crews.push({
     id: 3,
-    name: '한낮러너스',
+    name: '한낮크루',
     image: '/icons/icon-crew-default.svg',
     invitationCode: 'NOON03',
     category: 'RUNNING',
     region: 'SEOUL',
     membership: null,
-    description: '점심시간에 함께 달려요!',
+    description: '점심시간에 함께해요!',
     members: [
       {
         id: 23,

@@ -84,13 +84,13 @@ describe('크루별 알림 OpenAPI 계약과 mock 상태', () => {
     expect(response.body.result).toEqual([
       {
         crewId: 1,
-        crewName: '한강 러너스',
+        crewName: '한강 크루',
         crewImageUrl: '/icons/icon-crew-default.svg',
         ...switches(true, true),
       },
       {
         crewId: 2,
-        crewName: '새벽 달리기 모임',
+        crewName: '새벽 모임',
         crewImageUrl: '/icons/icon-crew-default.svg',
         ...switches(true, true),
       },

@@ -18,8 +18,8 @@ const records: { crewId: number; points: number; log: Log }[] = [
     log: {
       ...mockAttendances.result.attendanceLogs[1],
       scheduleId: 13,
-      crewName: '새벽 달리기 모임',
-      title: '새벽 번개런',
+      crewName: '새벽 모임',
+      title: '새벽 모임',
       meetingAt: '2026-11-03T07:00:00',
     },
   },

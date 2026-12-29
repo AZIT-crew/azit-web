@@ -7,10 +7,6 @@ function ScheduleListSkeletonItem() {
     <div className={styles.itemContainer}>
       <div className={styles.dateBlock} />
       <div className={styles.contentContainer}>
-        <div className={styles.tagsRow}>
-          <div className={styles.tagLine} />
-          <div className={styles.tagLine} />
-        </div>
         <div className={styles.titleLine} />
         <div className={styles.detailsRow}>
           <div className={styles.detailLine} />

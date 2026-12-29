@@ -16,12 +16,12 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const now = dayjs();
   const createdAt = now.subtract(7, 'day').format('YYYY-MM-DDTHH:mm:ss');
   const common = {
-    description: '함께 한강에서 달려요!',
+    description: '한강에서 함께해요!',
     distance: 5,
     pace: 4,
     maxParticipants: 20,
     currentParticipants: 1,
-    supplies: ['운동화', '물'],
+    supplies: ['돗자리', '물'],
     creatorProfileImageUrl: '/icons/icon-crew-default.svg',
     isCheckedIn: false,
     isModifiable: true,
@@ -41,7 +41,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const regular: MockScheduleDetail = {
     ...common,
     scheduleId: 1,
-    title: '한강 나이트 런',
+    title: '한강 저녁 모임',
     runType: 'REGULAR',
     meetingAt: now
       .add(1, 'day')
@@ -66,7 +66,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const lightning: MockScheduleDetail = {
     ...common,
     scheduleId: 2,
-    title: '아침 조깅',
+    title: '아침 모임',
     runType: 'LIGHTNING',
     meetingAt: now
       .add(5, 'day')
@@ -101,7 +101,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
       detail: {
         ...structuredClone(lightning),
         scheduleId: 3,
-        title: '새벽 달리기',
+        title: '새벽 모임',
         meetingAt: now
           .add(2, 'day')
           .hour(7)

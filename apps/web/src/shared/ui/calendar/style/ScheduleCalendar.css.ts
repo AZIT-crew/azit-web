@@ -47,14 +47,7 @@ export const calendarHeaderButton = style({
   cursor: 'pointer',
 });
 
-export const lightningTile = style({
-  width: '6px',
-  height: '6px',
-  backgroundColor: vars.colors.secondary,
-  borderRadius: '100%',
-});
-
-export const regularTile = style({
+export const scheduleTile = style({
   width: '6px',
   height: '6px',
   backgroundColor: vars.colors.blue60,

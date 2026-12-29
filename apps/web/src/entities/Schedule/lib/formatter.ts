@@ -1,16 +1,6 @@
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 
-export const formatDistance = (distance: number) => {
-  return `${distance}km`;
-};
-
-export const formatPace = (pace: number) => {
-  const min = Math.floor(pace);
-  const sec = Math.round((pace - min) * 60);
-  return `${min}'${sec.toString().padStart(2, '0')}"`;
-};
-
 export const formatMeetTime = (meetingAt: string) => {
   const d = dayjs(meetingAt);
 

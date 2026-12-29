@@ -61,18 +61,11 @@ const badgeBase = style([
 ]);
 
 export const badge = {
-  regular: style([
+  attended: style([
     badgeBase,
     {
       backgroundColor: vars.colors.blue60,
       color: vars.colors.white,
-    },
-  ]),
-  lightning: style([
-    badgeBase,
-    {
-      backgroundColor: vars.colors.secondary,
-      color: vars.colors.black,
     },
   ]),
   absent: style([

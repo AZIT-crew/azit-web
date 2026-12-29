@@ -111,18 +111,18 @@ describe('MSW API contracts', () => {
   it('크루 조회별로 계약에 맞는 이름과 이미지 필드를 반환한다', async () => {
     const joined = await (await send('/crews/me')).json();
     expect(joined.result[0]).toMatchObject({
-      name: '한강 러너스',
+      name: '한강 크루',
       imageUrl: expect.any(String),
     });
     const invitation = await (await send('/crews/invitation/HAN001')).json();
     expect(invitation.result).toMatchObject({
-      name: '한강 러너스',
+      name: '한강 크루',
       category: 'RUNNING',
       memberCount: 2,
     });
     const info = await (await send('/crews/1/info')).json();
     expect(info.result).toMatchObject({
-      name: '한강 러너스',
+      name: '한강 크루',
       crewImageUrl: expect.any(String),
     });
     const created = await (

@@ -21,7 +21,6 @@ import { scheduleQueries } from '@/features/Schedule/api/queries';
 
 import { userQueries } from '@/entities/User/api/queries';
 
-import { MEMBER_ROLE } from '@/shared/constants/member-role';
 import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
@@ -71,23 +70,15 @@ function ScheduleEditContent({ params }: { params: ScheduleEditParams }) {
   if (!joinedCrew) {
     return <PageErrorFallback message="일정을 수정할 크루를 찾을 수 없어요" />;
   }
-  return (
-    <ScheduleEditForm
-      crewId={joinedCrew.crewId}
-      scheduleId={params.id}
-      isLeader={joinedCrew.memberRole === MEMBER_ROLE.LEADER}
-    />
-  );
+  return <ScheduleEditForm crewId={joinedCrew.crewId} scheduleId={params.id} />;
 }
 
 function ScheduleEditForm({
   crewId,
   scheduleId,
-  isLeader,
 }: {
   crewId: number;
   scheduleId: number;
-  isLeader: boolean;
 }) {
   const { pop, push } = useFlow();
   const queryClient = useQueryClient();
@@ -122,7 +113,7 @@ function ScheduleEditForm({
     if (isSubmittingRef.current) return;
     if (!validateForm()) return;
 
-    const payload = buildUpdateSchedulePayload(formValues);
+    const payload = buildUpdateSchedulePayload(formValues, detailData.result);
     isSubmittingRef.current = true;
     updateMutation.mutate({ crewId, scheduleId, payload });
   };
@@ -135,7 +126,6 @@ function ScheduleEditForm({
           values={formValues}
           onValuesChange={setFormValues}
           onSubmit={handleSubmit}
-          isLeader={isLeader}
           onMapSearchClick={() => push('ScheduleLocationPage', {})}
         />
       </div>
