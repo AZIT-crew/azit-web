@@ -38,10 +38,9 @@ export const title = style([
 ]);
 
 export const subtitle = style([
-  typography.body.b2,
+  typography.body.b2_medium,
   {
     color: vars.colors.blue80,
-    fontWeight: '500',
     textAlign: 'left',
   },
 ]);
@@ -112,10 +111,9 @@ export const chipMember = style([
 ]);
 
 export const roleSubtitle = style([
-  typography.body.b2,
+  typography.body.b2_medium,
   {
     color: vars.colors.black,
-    fontWeight: '500',
   },
 ]);
 

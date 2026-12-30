@@ -54,13 +54,13 @@ export const weekdayLabel = style({
   textAlign: 'center',
 });
 
-export const dayNumber = style({
-  fontSize: '16px',
-  fontWeight: 500,
-  lineHeight: '1.4',
-  color: vars.colors.black,
-  textAlign: 'center',
-});
+export const dayNumber = style([
+  typography.body.b2_medium,
+  {
+    color: vars.colors.black,
+    textAlign: 'center',
+  },
+]);
 
 export const dotRow = style({
   display: 'flex',

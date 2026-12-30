@@ -56,7 +56,6 @@ const badgeBase = style([
     justifyContent: 'center',
     padding: '4px 8px',
     borderRadius: '8px',
-    fontWeight: '400',
   },
 ]);
 

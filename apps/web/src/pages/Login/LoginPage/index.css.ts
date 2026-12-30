@@ -1,3 +1,4 @@
+import { typography, vars } from '@azit/design-system';
 import { composeStyles, globalStyle, style } from '@vanilla-extract/css';
 
 import { container } from '@/shared/styles/container.css';
@@ -28,13 +29,13 @@ export const logoImage = style({
   objectFit: 'contain',
 });
 
-export const statusText = style({
-  marginTop: 8,
-  fontSize: 16,
-  fontWeight: 500,
-  lineHeight: 1.4,
-  color: '#FFFFFF',
-});
+export const statusText = style([
+  typography.body.b2_medium,
+  {
+    marginTop: 8,
+    color: vars.colors.white,
+  },
+]);
 
 export const buttonWrapper = style({
   position: 'fixed',
