@@ -47,12 +47,6 @@ export const contentContainer = style({
   minWidth: 0,
 });
 
-export const tagsContainer = style({
-  display: 'flex',
-  gap: '4px',
-  flexWrap: 'wrap',
-});
-
 export const title = style([
   typography.body.b2,
   {

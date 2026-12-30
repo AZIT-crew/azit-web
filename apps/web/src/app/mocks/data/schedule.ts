@@ -3,8 +3,10 @@ import type { RequiredDeep } from 'type-fest';
 
 import type { components } from '@/shared/api/apiTypes';
 
-export type MockScheduleDetail = RequiredDeep<
-  components['schemas']['CrewScheduleDetailResponse']
+// 서버에서 runType·distance·pace가 빠진 응답 형태를 따른다.
+export type MockScheduleDetail = Omit<
+  RequiredDeep<components['schemas']['CrewScheduleDetailResponse']>,
+  'runType' | 'distance' | 'pace'
 >;
 export interface MockScheduleRecord {
   crewId: number;
@@ -16,12 +18,10 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const now = dayjs();
   const createdAt = now.subtract(7, 'day').format('YYYY-MM-DDTHH:mm:ss');
   const common = {
-    description: '함께 한강에서 달려요!',
-    distance: 5,
-    pace: 4,
+    description: '한강에서 함께해요!',
     maxParticipants: 20,
     currentParticipants: 1,
-    supplies: ['운동화', '물'],
+    supplies: ['돗자리', '물'],
     creatorProfileImageUrl: '/icons/icon-crew-default.svg',
     isCheckedIn: false,
     isModifiable: true,
@@ -41,8 +41,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const regular: MockScheduleDetail = {
     ...common,
     scheduleId: 1,
-    title: '한강 나이트 런',
-    runType: 'REGULAR',
+    title: '한강 저녁 모임',
     meetingAt: now
       .add(1, 'day')
       .hour(19)
@@ -66,8 +65,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
   const lightning: MockScheduleDetail = {
     ...common,
     scheduleId: 2,
-    title: '아침 조깅',
-    runType: 'LIGHTNING',
+    title: '아침 모임',
     meetingAt: now
       .add(5, 'day')
       .hour(7)
@@ -81,8 +79,6 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
       latitude: 37.5207,
       longitude: 127.1215,
     },
-    distance: 3,
-    pace: 5,
     maxParticipants: 10,
     creatorId: 2,
     creatorNickname: '멤버1',
@@ -101,7 +97,7 @@ export function createScheduleSeeds(): MockScheduleRecord[] {
       detail: {
         ...structuredClone(lightning),
         scheduleId: 3,
-        title: '새벽 달리기',
+        title: '새벽 모임',
         meetingAt: now
           .add(2, 'day')
           .hour(7)

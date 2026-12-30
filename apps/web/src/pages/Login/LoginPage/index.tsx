@@ -29,6 +29,7 @@ export function LoginPage() {
             alt="AZIT"
             className={styles.logoImage}
           />
+          <p className={styles.statusText}>모임 운영을 더 쉽게, 아지트</p>
         </div>
         <img
           src="/icons/icon-splash-symbol.svg"

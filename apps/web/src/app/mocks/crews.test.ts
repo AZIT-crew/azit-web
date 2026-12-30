@@ -65,7 +65,7 @@ describe('크루 mock 상태와 조회 일관성', () => {
       content: [expect.objectContaining({ memberId: 1, role: 'LEADER' })],
     });
     expect((await send('/crews/invitation/' + code)).body.result).toMatchObject(
-      { crewId: 4, category: 'RUNNING', memberCount: 1 }
+      { crewId: 4, memberCount: 1 }
     );
     expect((await send('/crews/me')).body.result).toHaveLength(3);
     expect((await send('/crews', 'POST', createBody)).body.code).toBe(
@@ -210,9 +210,7 @@ describe('크루 mock 상태와 조회 일관성', () => {
       imageUrl: '/qa.png',
       description: 'QA 소개',
     });
-    expect((await send('/crews/2/info')).body.result.name).toBe(
-      '새벽 달리기 모임'
-    );
+    expect((await send('/crews/2/info')).body.result.name).toBe('새벽 모임');
     await send('/crews/1/info', 'PATCH', {
       name: 'QA크루',
       imageUrl: '/qa.png',
@@ -349,14 +347,14 @@ describe('크루 mock 상태와 조회 일관성', () => {
     expect(two).toMatchObject({ totalAttendanceCount: 1, totalPoints: 100 });
     expect(
       two.attendanceLogs.map((log: { crewName: string }) => log.crewName)
-    ).toEqual(['새벽 달리기 모임']);
+    ).toEqual(['새벽 모임']);
     expect(
       (
         await send(
           '/members/me/attendances/calendar?yearMonth=2026-11&crewId=2'
         )
       ).body.result
-    ).toEqual([{ date: '2026-11-03', hasRegular: false, hasLightning: true }]);
+    ).toEqual([{ date: '2026-11-03', hasSchedule: true }]);
     expect(
       (await send('/members/me/attendances?yearMonth=2026-11')).body.result
         .attendanceLogs

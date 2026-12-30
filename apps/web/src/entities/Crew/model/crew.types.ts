@@ -7,7 +7,9 @@ import type {
   JoinRequestMemberResponse,
 } from './crew.model';
 
-export type CrewInfoResult = Required<CrewInvitationResponseSchema>;
+export type CrewInfoResult = Required<
+  Omit<CrewInvitationResponseSchema, 'category'>
+>;
 export type CrewInfoResponse = ApiResponse<CrewInfoResult>;
 
 export type CrewJoinStatusResult = Required<CrewJoinStatusResponseSchema>;

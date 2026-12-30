@@ -21,8 +21,6 @@ const crew = (crewId: number, enabled = true): CrewNotificationSetting => ({
   crewId,
   crewName: `크루${crewId}`,
   crewImageUrl: null,
-  regularRunEnabled: enabled,
-  lightningRunEnabled: enabled,
   allEnabled: enabled,
 });
 const response = (result: CrewNotificationSetting) => ({
@@ -81,7 +79,7 @@ describe('크루별 알림 저장', () => {
     );
     await act(async () => {
       hooks.get(1)!.update({ allEnabled: false });
-      hooks.get(1)!.update({ regularRunEnabled: false });
+      hooks.get(1)!.update({ allEnabled: true });
     });
     await flush();
     expect(updateCrewNotificationSetting).toHaveBeenCalledTimes(1);

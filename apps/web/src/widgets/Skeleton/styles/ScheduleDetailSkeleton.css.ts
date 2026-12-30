@@ -32,21 +32,6 @@ export const headerSection = style({
   width: '100%',
 });
 
-export const tagRow = style({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '4px',
-});
-
-export const tagLine = style([
-  skeletonBase,
-  {
-    width: '52px',
-    height: '28px',
-  },
-]);
-
 export const titleLine = style([
   skeletonBase,
   {

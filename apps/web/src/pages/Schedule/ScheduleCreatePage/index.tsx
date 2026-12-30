@@ -7,7 +7,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 import {
   initializeScheduleFormValues,
@@ -21,7 +21,6 @@ import { scheduleQueries } from '@/features/Schedule/api/queries';
 
 import { userQueries } from '@/entities/User/api/queries';
 
-import { MEMBER_ROLE } from '@/shared/constants/member-role';
 import { useFlow } from '@/shared/lib/stackflow/useFlow';
 import { AsyncBoundary } from '@/shared/ui/async-boundary';
 import { BackButton } from '@/shared/ui/button';
@@ -75,17 +74,10 @@ function ScheduleCreateContent({ params }: { params?: ScheduleCreateParams }) {
         (!params?.crewId || c.crewId === Number(params.crewId))
     ) ?? null;
   const crewId = joinedCrew?.crewId ?? 0;
-  const isLeader = joinedCrew?.memberRole === MEMBER_ROLE.LEADER;
 
   const { formValues, setFormValues, validateForm } = useScheduleFormState(
     initializeScheduleFormValues({ params })
   );
-
-  useEffect(() => {
-    if (joinedCrew && !isLeader) {
-      setFormValues((prev) => ({ ...prev, runType: 'LIGHTNING' }));
-    }
-  }, [joinedCrew, isLeader, setFormValues]);
 
   const queryClient = useQueryClient();
   const isSubmittingRef = useRef(false);
@@ -130,7 +122,6 @@ function ScheduleCreateContent({ params }: { params?: ScheduleCreateParams }) {
           values={formValues}
           onValuesChange={setFormValues}
           onSubmit={handleSubmit}
-          isLeader={isLeader}
           onMapSearchClick={() => push('ScheduleLocationPage', {})}
         />
       </div>

@@ -47,20 +47,6 @@ export const contentContainer = style({
   minWidth: 0,
 });
 
-export const tagsRow = style({
-  display: 'flex',
-  gap: '4px',
-  flexWrap: 'wrap',
-});
-
-export const tagLine = style([
-  skeletonBase,
-  {
-    width: '52px',
-    height: '24px',
-  },
-]);
-
 export const titleLine = style([
   skeletonBase,
   {

@@ -72,9 +72,9 @@ describe('MSW API contracts', () => {
     ).json();
     expect(Array.isArray(calendar.result)).toBe(true);
     expect(calendar.result).toEqual([
-      { date: '2026-11-01', hasRegular: true, hasLightning: false },
-      { date: '2026-11-05', hasRegular: false, hasLightning: true },
-      { date: '2026-11-10', hasRegular: true, hasLightning: false },
+      { date: '2026-11-01', hasSchedule: true },
+      { date: '2026-11-05', hasSchedule: true },
+      { date: '2026-11-10', hasSchedule: true },
     ]);
     const logs = await (
       await send('/members/me/attendances?yearMonth=2026-11&crewId=1')
@@ -94,15 +94,14 @@ describe('MSW API contracts', () => {
     const calendar = await (await send('/crews/1/schedules/calendar')).json();
     const list = await (await send('/crews/1/schedules')).json();
     expect(calendar.result).toEqual(
-      list.result.map((schedule: { meetingAt: string; runType: string }) => ({
+      list.result.map((schedule: { meetingAt: string }) => ({
         date: schedule.meetingAt.slice(0, 10),
-        hasRegular: schedule.runType === 'REGULAR',
-        hasLightning: schedule.runType === 'LIGHTNING',
+        hasSchedule: true,
       }))
     );
     const home = await (await send('/members/me/schedules')).json();
     const detail = await (await send('/crews/1/schedules/1')).json();
-    expect(home.result[0].pace).toBe(detail.result.pace);
+    expect(home.result[0].title).toBe(detail.result.title);
     expect(detail.result.currentParticipants).toBe(
       detail.result.participants.length
     );
@@ -111,18 +110,17 @@ describe('MSW API contracts', () => {
   it('크루 조회별로 계약에 맞는 이름과 이미지 필드를 반환한다', async () => {
     const joined = await (await send('/crews/me')).json();
     expect(joined.result[0]).toMatchObject({
-      name: '한강 러너스',
+      name: '한강 크루',
       imageUrl: expect.any(String),
     });
     const invitation = await (await send('/crews/invitation/HAN001')).json();
     expect(invitation.result).toMatchObject({
-      name: '한강 러너스',
-      category: 'RUNNING',
+      name: '한강 크루',
       memberCount: 2,
     });
     const info = await (await send('/crews/1/info')).json();
     expect(info.result).toMatchObject({
-      name: '한강 러너스',
+      name: '한강 크루',
       crewImageUrl: expect.any(String),
     });
     const created = await (

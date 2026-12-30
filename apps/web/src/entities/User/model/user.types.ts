@@ -1,5 +1,4 @@
 import type { ApiResponse } from '@/shared/api/baseTypes';
-import type { RunType } from '@/shared/types/schedule';
 
 import type {
   CrewMemberDetailResponse,
@@ -45,6 +44,4 @@ export type OptionalTermsApiResponse = ApiResponse<OptionalTermsResult>;
 export type AttendanceRecord = Omit<
   NonNullable<MyAttendanceResponse['attendanceLogs']>[number],
   'runType'
-> & {
-  runType?: NonNullable<RunType>;
-};
+>;

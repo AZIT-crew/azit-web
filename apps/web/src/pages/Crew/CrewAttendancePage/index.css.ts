@@ -46,5 +46,3 @@ export const statValue = style([
 ]);
 
 export const xIconColor = vars.colors.gray60;
-
-export const lightIconColor = vars.colors.secondary;

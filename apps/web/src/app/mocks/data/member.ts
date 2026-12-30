@@ -17,7 +17,7 @@ export const mockMyCrews = {
   result: [
     {
       crewId: 1,
-      crewName: '한강 러너스',
+      crewName: '한강 크루',
       crewImageUrl: '/icons/icon-crew-default.svg',
       memberRole: 'LEADER',
       memberStatus: 'JOINED',
@@ -25,7 +25,7 @@ export const mockMyCrews = {
     },
     {
       crewId: 2,
-      crewName: '새벽 달리기 모임',
+      crewName: '새벽 모임',
       crewImageUrl: '/icons/icon-crew-default.svg',
       memberRole: 'MEMBER',
       memberStatus: 'JOINED',
@@ -43,9 +43,8 @@ export const mockAttendances = {
     attendanceLogs: [
       {
         scheduleId: 10,
-        crewName: '한강 러너스',
-        title: '정기 러닝',
-        runType: 'REGULAR',
+        crewName: '한강 크루',
+        title: '주말 모임',
         meetingAt: '2026-11-01T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ATTENDED',
@@ -54,9 +53,8 @@ export const mockAttendances = {
       },
       {
         scheduleId: 11,
-        crewName: '한강 러너스',
-        title: '번개 러닝',
-        runType: 'LIGHTNING',
+        crewName: '한강 크루',
+        title: '저녁 모임',
         meetingAt: '2026-11-05T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ATTENDED',
@@ -65,9 +63,8 @@ export const mockAttendances = {
       },
       {
         scheduleId: 12,
-        crewName: '한강 러너스',
-        title: '정기 러닝',
-        runType: 'REGULAR',
+        crewName: '한강 크루',
+        title: '주말 모임',
         meetingAt: '2026-11-10T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ABSENT',
@@ -77,16 +74,6 @@ export const mockAttendances = {
     ],
   },
 } satisfies MockResponse<'get', '/api/v1/members/me/attendances'>;
-
-export const mockAttendanceCalendar = {
-  code: 'SUCCESS',
-  message: '요청에 성공했습니다.',
-  result: mockAttendances.result.attendanceLogs.map((log) => ({
-    date: log.meetingAt.slice(0, 10),
-    hasRegular: log.runType === 'REGULAR',
-    hasLightning: log.runType === 'LIGHTNING',
-  })),
-} satisfies MockResponse<'get', '/api/v1/members/me/attendances/calendar'>;
 
 export const mockProviders = {
   code: 'SUCCESS',

@@ -31,7 +31,6 @@ export { default as PointCoinIcon } from './PointCoinIcon';
 export { default as PotatoIcon } from './PotatoIcon';
 export { default as PlusIcon } from './PlusIcon';
 export { default as RemoveImageIcon } from './RemoveImageIcon';
-export { default as RunnerIcon } from './RunnerIcon';
 export { default as SearchIcon } from './SearchIcon';
 export { default as SeoulIcon } from './SeoulIcon';
 export { default as SettingsIcon } from './SettingsIcon';

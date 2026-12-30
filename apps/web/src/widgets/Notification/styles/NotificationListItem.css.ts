@@ -58,33 +58,6 @@ export const titleRow = style({
   width: '100%',
 });
 
-export const runTypeChip = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-  height: 22,
-  width: 42,
-  padding: '3.574px 7.149px',
-  borderRadius: 8,
-  fontFamily: vars.typography.fontFamily.primary,
-  fontSize: 10.72,
-  lineHeight: 1.4,
-  letterSpacing: '-0.268px',
-  textAlign: 'center',
-  whiteSpace: 'nowrap',
-});
-
-export const runTypeChipRegular = style({
-  backgroundColor: vars.colors.blue60,
-  color: vars.colors.white,
-});
-
-export const runTypeChipLightning = style({
-  backgroundColor: vars.colors.secondary,
-  color: vars.colors.black,
-});
-
 export const titleText = style([
   typography.body.b3,
   {

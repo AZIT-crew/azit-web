@@ -11,7 +11,6 @@ import { formatDate } from '@/shared/lib/formatters';
 import { toastError } from '@/shared/ui/toast';
 
 export interface ScheduleFormValues {
-  runType: CreateScheduleRequest['runType'];
   title: string;
   date: string;
   amPm: 'AM' | 'PM';
@@ -22,8 +21,6 @@ export interface ScheduleFormValues {
   detailedLocation: string;
   latitude: number;
   longitude: number;
-  distance: number | null;
-  pace: number | null;
   maxParticipants: number | null;
   description: string;
   supplies: string[];
@@ -32,12 +29,17 @@ export interface ScheduleFormValues {
 export const TITLE_MAX_LENGTH = 15;
 export const SUPPLY_MAX_LENGTH = 15;
 export const MAX_SUPPLIES = 5;
-export const DISTANCE_MAX = 999;
 export const PARTICIPANTS_MAX = 999;
-export const PACE_MAX = 99;
+
+// 화면에서는 쓰지 않지만 서버가 아직 필수로 요구하는 값.
+// 정기런(REGULAR)은 리더만 등록할 수 있어 모두가 등록할 수 있는 값을 보낸다.
+const LEGACY_RUN_FIELDS = {
+  runType: 'LIGHTNING',
+  distance: 1,
+  pace: 1,
+} as const satisfies Partial<CreateScheduleRequest>;
 
 export const scheduleFormSchema = z.object({
-  runType: z.enum(['REGULAR', 'LIGHTNING']),
   title: z
     .string()
     .trim()
@@ -52,8 +54,6 @@ export const scheduleFormSchema = z.object({
   detailedLocation: meetingSpotSchema,
   latitude: z.number(),
   longitude: z.number(),
-  distance: z.number().min(1, '거리는 1 이상이어야 합니다').max(DISTANCE_MAX),
-  pace: z.number().min(1, '페이스는 1 이상이어야 합니다').max(PACE_MAX),
   maxParticipants: z
     .number()
     .int('최대 인원은 정수여야 합니다')
@@ -73,7 +73,6 @@ export const scheduleFormSchema = z.object({
 export type ScheduleFormSchema = z.infer<typeof scheduleFormSchema>;
 
 const defaultScheduleFormValues: ScheduleFormValues = {
-  runType: 'REGULAR',
   title: '',
   date: '',
   amPm: 'AM',
@@ -84,8 +83,6 @@ const defaultScheduleFormValues: ScheduleFormValues = {
   detailedLocation: '',
   latitude: 0,
   longitude: 0,
-  distance: null,
-  pace: null,
   maxParticipants: null,
   description: '',
   supplies: [''],
@@ -118,7 +115,6 @@ const formatSupplies = (supplies: string[]) => {
 const buildSchedulePayload = (values: ScheduleFormValues) => {
   return {
     title: values.title.trim(),
-    runType: values.runType,
     meetingAt: formatMeetingAt(
       values.date,
       values.amPm,
@@ -130,8 +126,6 @@ const buildSchedulePayload = (values: ScheduleFormValues) => {
     detailedLocation: values.detailedLocation.trim(),
     latitude: values.latitude,
     longitude: values.longitude,
-    distance: values.distance ?? undefined,
-    pace: values.pace ?? undefined,
     maxParticipants: values.maxParticipants ?? undefined,
     description: values.description.trim() || undefined,
     supplies: formatSupplies(values.supplies),
@@ -142,33 +136,32 @@ export const buildCreateSchedulePayload = (
   values: ScheduleFormValues
 ): CreateScheduleRequest | null => {
   const payload = buildSchedulePayload(values);
-  const { distance, pace, maxParticipants, description } = payload;
+  const { maxParticipants, description } = payload;
   const missing: string[] = [];
-  if (distance == null) missing.push('거리');
-  if (pace == null) missing.push('페이스');
   if (maxParticipants == null) missing.push('최대 인원');
   if (!description?.trim()) missing.push('상세 설명');
-  if (
-    distance == null ||
-    pace == null ||
-    maxParticipants == null ||
-    !description?.trim()
-  ) {
+  if (maxParticipants == null || !description?.trim()) {
     toastError(`필수 항목을 입력해주세요: ${missing.join(', ')}`);
     return null;
   }
   return {
     ...payload,
-    distance,
-    pace,
+    ...LEGACY_RUN_FIELDS,
     maxParticipants,
     description,
   };
 };
 
 export const buildUpdateSchedulePayload = (
-  values: ScheduleFormValues
-): UpdateScheduleRequest => buildSchedulePayload(values);
+  values: ScheduleFormValues,
+  original: Pick<CrewScheduleDetailResponse, 'runType' | 'distance' | 'pace'>
+): UpdateScheduleRequest => ({
+  ...buildSchedulePayload(values),
+  // 기존 일정에 저장된 값이 지워지지 않도록 그대로 돌려보낸다.
+  runType: original.runType,
+  distance: original.distance ?? undefined,
+  pace: original.pace ?? undefined,
+});
 
 export const isScheduleFormValid = (values: ScheduleFormValues): boolean => {
   return scheduleFormSchema.safeParse(values).success;
@@ -221,15 +214,12 @@ export const initializeScheduleFormValues = (options?: {
   if (!initialValues) return { ...defaultScheduleFormValues };
 
   return {
-    runType: initialValues.runType,
     title: initialValues.title,
     locationName: initialValues.locationInfo.placeName,
     address: initialValues.locationInfo.address,
     detailedLocation: initialValues.locationInfo.meetingSpot,
     latitude: initialValues.locationInfo.latitude,
     longitude: initialValues.locationInfo.longitude,
-    distance: initialValues.distance ?? null,
-    pace: initialValues.pace ?? null,
     maxParticipants: initialValues.maxParticipants ?? null,
     description: initialValues.description ?? '',
     supplies:

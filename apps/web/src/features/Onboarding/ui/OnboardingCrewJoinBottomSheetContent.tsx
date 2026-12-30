@@ -5,8 +5,6 @@ import * as styles from '@/features/Onboarding/styles/OnboardingCrewJoinBottomSh
 import type { CrewInfoResult } from '@/entities/Crew/model';
 import { RoundProfileImage } from '@/entities/User/ui/RoundProfileImage';
 
-import { CATEGORY_LABELS } from '@/shared/constants/crew';
-
 export interface CrewInfo extends CrewInfoResult {
   crewProfileImage?: string;
 }
@@ -24,7 +22,6 @@ export function OnboardingCrewJoinBottomSheetContent({
 }: OnboardingCrewJoinBottomSheetContentProps) {
   const {
     name = '',
-    category = 'RUNNING',
     memberCount = 0,
     description,
     crewImageUrl = '/azit.png',
@@ -42,10 +39,7 @@ export function OnboardingCrewJoinBottomSheetContent({
         <h2 className={styles.crewName}>{name}</h2>
       </div>
       <div className={styles.crewMetaSection}>
-        <span className={styles.crewMetaData}>
-          {CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS]} / 멤버{' '}
-          {memberCount}명
-        </span>
+        <span className={styles.crewMetaData}>멤버 {memberCount}명</span>
         <span className={styles.crewMetaData}>{description}</span>
       </div>
       <div className={styles.buttonSection}>

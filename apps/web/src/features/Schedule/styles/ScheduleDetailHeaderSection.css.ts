@@ -8,13 +8,6 @@ export const section = style({
   width: '100%',
 });
 
-export const tagRow = style({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '4px',
-});
-
 export const title = style([
   typography.heading.h3,
   {

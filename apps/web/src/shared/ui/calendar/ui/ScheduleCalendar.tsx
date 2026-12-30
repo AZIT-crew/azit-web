@@ -5,6 +5,7 @@ import { type Dispatch, type SetStateAction } from 'react';
 import Calendar from 'react-calendar';
 
 import { formatDate } from '@/shared/lib/formatters';
+import { hasCalendarSchedule } from '@/shared/lib/hasCalendarSchedule';
 import { useCalendar } from '@/shared/lib/useCalendar';
 import type { ScheduleCalendarItem } from '@/shared/types/schedule';
 import * as styles from '@/shared/ui/calendar/style/ScheduleCalendar.css.ts';
@@ -107,12 +108,11 @@ export function ScheduleCalendar({
           const schedule = scheduleData?.find((item) =>
             dayjs(item.date).isSame(date, 'day')
           );
-          const hasLightning = schedule?.hasLightning;
-          const hasRegular = schedule?.hasRegular;
           return (
             <div className={styles.tileContainer}>
-              {hasRegular && <div className={styles.regularTile} />}
-              {hasLightning && <div className={styles.lightningTile} />}
+              {hasCalendarSchedule(schedule) && (
+                <div className={styles.scheduleTile} />
+              )}
             </div>
           );
         }}

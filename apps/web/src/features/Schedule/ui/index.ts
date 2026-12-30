@@ -9,4 +9,3 @@ export { ScheduleParticipantTitle } from './ScheduleParticipantTitle';
 export { StaticMap } from './StaticMap';
 export { MeetingSpotPicker } from './MeetingSpotPicker';
 export { ScheduleCrewSelectBottomSheet } from './ScheduleCrewSelectBottomSheet';
-export { ScheduleFilterTab } from './ScheduleFilterTab';

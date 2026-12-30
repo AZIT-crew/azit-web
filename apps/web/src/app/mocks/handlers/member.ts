@@ -1,3 +1,5 @@
+import type { components } from '@/shared/api/apiTypes';
+
 import { MockApiError, mockApi } from '../api';
 import { mockSuccess } from '../data/crew';
 import {
@@ -23,6 +25,9 @@ import {
   getMockCheckInStatus,
   getMockMemberSchedules,
 } from '../state/schedules';
+
+type LegacyNotificationSetting =
+  components['schemas']['CrewNotificationSettingResponse'];
 
 export function resetMemberMocks() {
   resetMockMemberState();
@@ -61,9 +66,10 @@ export const memberHandlers = [
     setMockAuthStatus('ACTIVE');
     return mockSuccess;
   }),
+  // apiTypes는 아직 runType별 알림 필드를 필수로 두지만 응답은 바뀔 서버 형태를 따른다.
   mockApi.get('/api/v1/members/me/crews/notifications', () => ({
     ...mockSuccess,
-    result: getMockCrewNotificationSettings(),
+    result: getMockCrewNotificationSettings() as LegacyNotificationSetting[],
   })),
   mockApi.patch(
     '/api/v1/members/me/crews/{crewId}/notifications',
@@ -72,7 +78,7 @@ export const memberHandlers = [
       result: updateMockCrewNotificationSetting(
         Number(params.crewId),
         await request.json()
-      ),
+      ) as LegacyNotificationSetting,
     })
   ),
   mockApi.post('/api/v1/members/me/withdraw', () => {

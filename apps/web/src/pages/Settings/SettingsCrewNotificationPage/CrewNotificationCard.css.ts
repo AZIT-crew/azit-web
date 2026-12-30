@@ -18,15 +18,6 @@ export const row = style({
   width: '100%',
 });
 
-export const divider = style({
-  width: '100%',
-  height: '0.5px',
-  minHeight: '0.5px',
-  backgroundColor: vars.colors.gray20,
-  border: 'none',
-  flexShrink: 0,
-});
-
 export const crewInfo = style({
   display: 'flex',
   alignItems: 'center',
@@ -63,13 +54,6 @@ export const crewMeta = style([
   typography.body.b4,
   {
     color: vars.colors.gray50,
-  },
-]);
-
-export const itemLabel = style([
-  typography.body.b3,
-  {
-    color: vars.colors.gray70,
   },
 ]);
 

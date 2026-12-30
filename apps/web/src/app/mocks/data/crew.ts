@@ -8,7 +8,7 @@ export const mockCrewJoinedList = {
     crewId: crew.crewId,
     name: crew.crewName,
     imageUrl: crew.crewImageUrl,
-    description: '함께 달려요!',
+    description: '함께해요!',
   })),
 } satisfies MockResponse<'get', '/api/v1/crews/me'>;
 
@@ -17,11 +17,10 @@ export const mockCrewInvitation = {
   message: '요청에 성공했습니다.',
   result: {
     crewId: 1,
-    name: '한강 러너스',
+    name: '한강 크루',
     crewImageUrl: '/icons/icon-crew-default.svg',
-    description: '한강에서 함께 달려요!',
+    description: '한강에서 함께해요!',
     memberCount: 2,
-    category: 'RUNNING',
   },
 } satisfies MockResponse<'get', '/api/v1/crews/invitation/{invitationCode}'>;
 
@@ -30,7 +29,7 @@ export const mockCrewJoinStatus = {
   message: '요청에 성공했습니다.',
   result: {
     crewId: 1,
-    name: '한강 러너스',
+    name: '한강 크루',
     crewImageUrl: '/icons/icon-crew-default.svg',
     status: 'JOINED',
   },
@@ -81,9 +80,9 @@ export const mockCrewInfo = {
   code: 'SUCCESS',
   message: '요청에 성공했습니다.',
   result: {
-    name: '한강 러너스',
+    name: '한강 크루',
     crewImageUrl: '/icons/icon-crew-default.svg',
-    description: '한강에서 함께 달려요!',
+    description: '한강에서 함께해요!',
   },
 } satisfies MockResponse<'get', '/api/v1/crews/{crewId}/info'>;
 

@@ -7,7 +7,5 @@ export function filterNotifications(
   if (category === 'all') return items;
   if (category === 'notice')
     return items.filter((item) => item.kind === 'notice');
-  return items.filter(
-    (item) => item.kind === 'crew-schedule' && item.runType === category
-  );
+  return items.filter((item) => item.kind === 'crew-schedule');
 }

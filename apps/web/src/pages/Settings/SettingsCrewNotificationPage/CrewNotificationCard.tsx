@@ -73,38 +73,15 @@ export function CrewNotificationCard({
           />
           <div className={styles.crewTextWrapper}>
             <span className={styles.crewName}>{crew.crewName}</span>
-            <span className={styles.crewMeta}>전체알림</span>
+            <span className={styles.crewMeta}>모임 알림</span>
           </div>
         </div>
         <ToggleSwitch
           checked={crew.allEnabled}
-          label={`${crew.crewName} 전체알림`}
+          label={`${crew.crewName} 모임 알림`}
           onChange={(enabled) => updateSetting({ allEnabled: enabled })}
           disabled={disabled || isPending}
           isLoading={isPending && variables?.allEnabled != null}
-        />
-      </div>
-      <div className={styles.divider} aria-hidden />
-      <div className={styles.row}>
-        <span className={styles.itemLabel}>정기런 알림</span>
-        <ToggleSwitch
-          checked={crew.regularRunEnabled}
-          label={`${crew.crewName} 정기런 알림`}
-          onChange={(enabled) => updateSetting({ regularRunEnabled: enabled })}
-          disabled={disabled || isPending}
-          isLoading={isPending && variables?.regularRunEnabled != null}
-        />
-      </div>
-      <div className={styles.row}>
-        <span className={styles.itemLabel}>번개런 알림</span>
-        <ToggleSwitch
-          checked={crew.lightningRunEnabled}
-          label={`${crew.crewName} 번개런 알림`}
-          onChange={(enabled) =>
-            updateSetting({ lightningRunEnabled: enabled })
-          }
-          disabled={disabled || isPending}
-          isLoading={isPending && variables?.lightningRunEnabled != null}
         />
       </div>
     </section>

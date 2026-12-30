@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
 import { formatDate } from '@/shared/lib/formatters';
+import { hasCalendarSchedule } from '@/shared/lib/hasCalendarSchedule';
 import type { ScheduleCalendarItem } from '@/shared/types/schedule';
 import * as calendarStyles from '@/shared/ui/calendar/style/ScheduleCalendar.css.ts';
 import * as styles from '@/shared/ui/calendar/style/ScheduleWeekCalendar.css.ts';
@@ -54,11 +55,8 @@ export function ScheduleWeekCalendar({
               <span className={styles.weekdayLabel}>{WEEKDAY_LABELS[i]}</span>
               <span className={styles.dayNumber}>{day.format('D')}</span>
               <div className={styles.dotRow}>
-                {schedule?.hasRegular && (
-                  <div className={calendarStyles.regularTile} />
-                )}
-                {schedule?.hasLightning && (
-                  <div className={calendarStyles.lightningTile} />
+                {hasCalendarSchedule(schedule) && (
+                  <div className={calendarStyles.scheduleTile} />
                 )}
               </div>
             </button>

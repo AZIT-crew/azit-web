@@ -25,18 +25,6 @@ export const cardContainer = style({
   borderRadius: '24px',
 });
 
-export const cardContainerLightning = style({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '100%',
-  aspectRatio: '1/1',
-  padding: '24px',
-  backgroundColor: '#EDFBDB',
-  borderRadius: '16px',
-});
-
 export const title = style([
   typography.heading.h3,
   {
@@ -122,14 +110,6 @@ export const rippleCircleOuterDisabled = style([
   },
 ]);
 
-export const rippleCircleOuterLightning = style([
-  rippleOuterBase,
-  {
-    backgroundColor: vars.colors.grad_secondary,
-    opacity: 1,
-  },
-]);
-
 export const rippleCircleMiddle = style([
   rippleMiddleBase,
   {
@@ -146,14 +126,6 @@ export const rippleCircleMiddleDisabled = style([
   },
 ]);
 
-export const rippleCircleMiddleLightning = style([
-  rippleMiddleBase,
-  {
-    backgroundColor: vars.colors.secondary,
-    opacity: 1,
-  },
-]);
-
 export const buttonOuter = style({
   position: 'relative',
   zIndex: 1,
@@ -164,19 +136,6 @@ export const buttonOuter = style({
   height: '160px',
   borderRadius: '50%',
   background: vars.colors.grad,
-  padding: 0,
-});
-
-export const buttonOuterLightning = style({
-  position: 'relative',
-  zIndex: 1,
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  width: '160px',
-  height: '160px',
-  borderRadius: '50%',
-  background: vars.colors.grad_secondary,
   padding: 0,
 });
 
@@ -198,19 +157,6 @@ export const button = style({
   height: '100%',
   borderRadius: '50%',
   backgroundColor: vars.colors.grad,
-  border: 'none',
-  cursor: 'pointer',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: 0,
-});
-
-export const buttonLightning = style({
-  width: '100%',
-  height: '100%',
-  borderRadius: '50%',
-  backgroundColor: vars.colors.grad_secondary,
   border: 'none',
   cursor: 'pointer',
   display: 'flex',

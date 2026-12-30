@@ -4,9 +4,7 @@ import { formatDate } from '@/shared/lib/formatters';
 
 import type { ScheduleFormValues } from './scheduleForm';
 import {
-  DISTANCE_MAX,
   MAX_SUPPLIES,
-  PACE_MAX,
   PARTICIPANTS_MAX,
   SUPPLY_MAX_LENGTH,
   TITLE_MAX_LENGTH,
@@ -24,15 +22,10 @@ export function useScheduleForm(
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
-  const [isPacePickerOpen, setIsPacePickerOpen] = useState(false);
   const [pendingAmPm, setPendingAmPm] = useState<'AM' | 'PM'>('AM');
   const [pendingHour, setPendingHour] = useState<number>(1);
   const [pendingMinute, setPendingMinute] = useState<number>(0);
-  const [pendingPaceMin, setPendingPaceMin] = useState<number>(5);
-  const [pendingPaceSec, setPendingPaceSec] = useState<number>(0);
   const [openSection, setOpenSection] = useState<string | null>(null);
-  const [hasDistanceError, setHasDistanceError] = useState(false);
-  const [hasPaceError, setHasPaceError] = useState(false);
   const [hasParticipantsError, setHasParticipantsError] = useState(false);
 
   // ref 기반으로 안정적인 setValues
@@ -53,7 +46,6 @@ export function useScheduleForm(
     () => toggleSection('location'),
     [toggleSection]
   );
-  const toggleGoal = useCallback(() => toggleSection('goal'), [toggleSection]);
   const toggleParticipants = useCallback(
     () => toggleSection('participants'),
     [toggleSection]
@@ -61,11 +53,6 @@ export function useScheduleForm(
   const toggleDetail = useCallback(
     () => toggleSection('detail'),
     [toggleSection]
-  );
-
-  const handleRunTypeChange = useCallback(
-    (runType: ScheduleFormValues['runType']) => setValues({ runType }),
-    [setValues]
   );
 
   const handleTitleChange = useCallback(
@@ -135,55 +122,6 @@ export function useScheduleForm(
     [setValues]
   );
 
-  const handleDistanceChange = useCallback(
-    (raw: string) => {
-      const cleaned = raw.replace(/[^0-9]/g, '');
-      const n = parseInt(cleaned, 10);
-      const value = cleaned === '' || Number.isNaN(n) ? null : n;
-      setHasDistanceError(value !== null && value > DISTANCE_MAX);
-      setValues({ distance: value });
-    },
-    [setValues]
-  );
-
-  const handlePaceChange = useCallback(
-    (raw: string) => {
-      const cleaned = raw.replace(/[^0-9]/g, '');
-      const n = parseInt(cleaned, 10);
-      const value = cleaned === '' || Number.isNaN(n) ? null : n;
-      setHasPaceError(value !== null && value > PACE_MAX);
-      setValues({ pace: value });
-    },
-    [setValues]
-  );
-
-  const openPacePicker = useCallback(() => {
-    const pace = valuesRef.current.pace;
-    if (pace != null) {
-      setPendingPaceMin(Math.floor(pace));
-      setPendingPaceSec(Math.round((pace - Math.floor(pace)) * 60));
-    } else {
-      setPendingPaceMin(5);
-      setPendingPaceSec(0);
-    }
-    setIsPacePickerOpen(true);
-  }, []);
-
-  const handlePacePickerClose = useCallback(
-    () => setIsPacePickerOpen(false),
-    []
-  );
-
-  const handlePaceConfirm = useCallback(
-    (min: number, sec: number) => {
-      const value = min + sec / 60;
-      setHasPaceError(value > PACE_MAX);
-      setValues({ pace: value });
-      setIsPacePickerOpen(false);
-    },
-    [setValues]
-  );
-
   const handleParticipantsChange = useCallback(
     (raw: string) => {
       const cleaned = raw.replace(/[^0-9]/g, '');
@@ -208,11 +146,6 @@ export function useScheduleForm(
     !!values.date && values.hour !== null && values.minute !== null;
   const isLocationFilled =
     !!values.locationName && !!values.address && !!values.detailedLocation;
-  const isGoalFilled =
-    values.distance !== null &&
-    values.distance >= 1 &&
-    values.pace !== null &&
-    values.pace >= 1;
   const isParticipantsFilled =
     values.maxParticipants !== null && values.maxParticipants >= 1;
   const isDetailFilled = values.description.trim().length >= 1;
@@ -221,27 +154,16 @@ export function useScheduleForm(
     // 바텀시트 상태
     isCalendarOpen,
     isTimePickerOpen,
-    isPacePickerOpen,
     handleCalendarOpen,
     handleCalendarClose,
     handleTimePickerClose,
-    openPacePicker,
-    handlePacePickerClose,
-    handlePaceConfirm,
-    pendingPaceMin,
-    setPendingPaceMin,
-    pendingPaceSec,
-    setPendingPaceSec,
     // 아코디언
     openSection,
     toggleDatetime,
     toggleLocation,
-    toggleGoal,
     toggleParticipants,
     toggleDetail,
     // 유효성 에러
-    hasDistanceError,
-    hasPaceError,
     hasParticipantsError,
     // 시간 피커 pending
     pendingAmPm,
@@ -252,7 +174,6 @@ export function useScheduleForm(
     setPendingMinute,
     // 핸들러
     setValues,
-    handleRunTypeChange,
     handleTitleChange,
     addSupply,
     updateSupply,
@@ -261,8 +182,6 @@ export function useScheduleForm(
     handleTimeConfirm,
     handleDateChange,
     handleDescriptionChange,
-    handleDistanceChange,
-    handlePaceChange,
     handleParticipantsChange,
     // 표시값
     dateDisplay,
@@ -270,7 +189,6 @@ export function useScheduleForm(
     // 섹션 완료 여부
     isDateTimeFilled,
     isLocationFilled,
-    isGoalFilled,
     isParticipantsFilled,
     isDetailFilled,
   };

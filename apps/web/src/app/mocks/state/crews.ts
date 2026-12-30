@@ -15,7 +15,6 @@ interface CrewState {
   name: string;
   image: string;
   invitationCode: string;
-  category: string;
   region: string;
   membership: Pick<Membership, 'memberRole' | 'memberStatus'> | null;
   cooldown?: { until: number; code: string; message: string };
@@ -23,7 +22,7 @@ interface CrewState {
   members: Member[];
   requests: JoinRequest[];
   dissolved: boolean;
-  notifications?: { regularRunEnabled: boolean; lightningRunEnabled: boolean };
+  notificationsEnabled?: boolean;
 }
 const currentMemberId = 1;
 let crews: CrewState[];
@@ -37,16 +36,13 @@ export function resetCrewMocks() {
     name: membership.crewName,
     image: membership.crewImageUrl,
     invitationCode: membership.invitationCode,
-    category: 'RUNNING',
     region: 'SEOUL',
     membership: {
       memberRole: membership.memberRole,
       memberStatus: membership.memberStatus,
     },
     description:
-      membership.crewId === 1
-        ? '한강에서 함께 달려요!'
-        : '이른 아침 함께 달려요!',
+      membership.crewId === 1 ? '한강에서 함께해요!' : '이른 아침 함께해요!',
     members:
       membership.crewId === 1
         ? structuredClone(mockCrewMembers.result.content)
@@ -77,13 +73,12 @@ export function resetCrewMocks() {
   // 현재 사용자가 아직 가입하지 않은 초대 코드 QA용 크루.
   crews.push({
     id: 3,
-    name: '한낮러너스',
+    name: '한낮크루',
     image: '/icons/icon-crew-default.svg',
     invitationCode: 'NOON03',
-    category: 'RUNNING',
     region: 'SEOUL',
     membership: null,
-    description: '점심시간에 함께 달려요!',
+    description: '점심시간에 함께해요!',
     members: [
       {
         id: 23,
@@ -154,20 +149,18 @@ export function getMockJoinedCrews() {
     }));
 }
 
-function notificationSetting(
-  found: CrewState
-): components['schemas']['CrewNotificationSettingResponse'] {
-  const { regularRunEnabled, lightningRunEnabled } = found.notifications ?? {
-    regularRunEnabled: true,
-    lightningRunEnabled: true,
-  };
+// 서버가 런 종류별 알림을 없애고 allEnabled 하나만 내려주는 응답을 미리 따른다.
+// apiTypes가 재생성되면 CrewNotificationSettingResponse로 되돌린다.
+export type MockCrewNotificationSetting = Omit<
+  components['schemas']['CrewNotificationSettingResponse'],
+  'regularRunEnabled' | 'lightningRunEnabled'
+>;
+function notificationSetting(found: CrewState): MockCrewNotificationSetting {
   return {
     crewId: found.id,
     crewName: found.name,
     crewImageUrl: found.image,
-    regularRunEnabled,
-    lightningRunEnabled,
-    allEnabled: regularRunEnabled && lightningRunEnabled,
+    allEnabled: found.notificationsEnabled ?? true,
   };
 }
 export function getMockCrewNotificationSettings() {
@@ -177,29 +170,16 @@ export function getMockCrewNotificationSettings() {
 }
 export function updateMockCrewNotificationSetting(
   crewId: number,
-  body: components['schemas']['UpdateCrewNotificationSettingRequest']
+  body: Pick<
+    components['schemas']['UpdateCrewNotificationSettingRequest'],
+    'allEnabled'
+  >
 ) {
   getMockMembership(crewId);
-  const values = [
-    body.allEnabled,
-    body.regularRunEnabled,
-    body.lightningRunEnabled,
-  ];
-  if (
-    values.every((value) => value == null) ||
-    values.some((value) => value != null && typeof value !== 'boolean')
-  )
+  if (typeof body.allEnabled !== 'boolean')
     fail('INVALID_INPUT_VALUE', '변경할 알림 설정을 확인해주세요.');
   const found = crew(crewId);
-  const current = notificationSetting(found);
-  found.notifications = {
-    regularRunEnabled:
-      body.regularRunEnabled ?? body.allEnabled ?? current.regularRunEnabled,
-    lightningRunEnabled:
-      body.lightningRunEnabled ??
-      body.allEnabled ??
-      current.lightningRunEnabled,
-  };
+  found.notificationsEnabled = body.allEnabled;
   return notificationSetting(found);
 }
 function checkCrewLimit() {
@@ -233,7 +213,6 @@ export function createMockCrew(
     typeof body.name !== 'string' ||
     !body.name ||
     body.name.length > MAX_CREW_NAME_LENGTH ||
-    body.category !== 'RUNNING' ||
     !REGION_OPTIONS.some((region) => region.id === body.region)
   )
     fail('INVALID_INPUT_VALUE', '크루 입력값을 확인해주세요.');
@@ -248,7 +227,6 @@ export function createMockCrew(
     name: body.name,
     image: '/icons/icon-crew-default.svg',
     invitationCode: newInvitationCode(),
-    category: body.category,
     region: body.region,
     membership: { memberRole: 'LEADER', memberStatus: 'JOINED' },
     description: '',
@@ -273,7 +251,7 @@ export function joinMockCrew(invitationCode: string | undefined) {
     fail(found.cooldown.code, found.cooldown.message);
   checkCrewLimit();
   found.membership = { memberRole: 'MEMBER', memberStatus: 'REQUESTED' };
-  found.notifications = undefined;
+  found.notificationsEnabled = undefined;
   found.cooldown = undefined;
   found.requests.push({
     memberId: currentMemberId,
@@ -357,7 +335,6 @@ export function getMockCrewInvitation(code: string) {
     crewImageUrl: found.image,
     description: found.description,
     memberCount: found.members.length,
-    category: found.category,
   };
 }
 export function reissueMockInvitationCode(crewId: number) {
@@ -430,7 +407,7 @@ export function exitMockCrew(crewId: number) {
     fail('CANNOT_WITHDRAW_AS_LEADER', '리더는 크루를 탈퇴할 수 없습니다.');
   const found = crew(crewId);
   found.membership!.memberStatus = 'EXITED';
-  found.notifications = undefined;
+  found.notificationsEnabled = undefined;
   found.members = found.members.filter(
     (item) => item.memberId !== currentMemberId
   );

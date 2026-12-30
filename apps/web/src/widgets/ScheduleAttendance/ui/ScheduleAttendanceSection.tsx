@@ -32,7 +32,6 @@ export function ScheduleAttendanceSection({
       return (
         <ScheduleActivatedSection
           isCheckedIn={false}
-          runType={todayInfo.runType ?? 'REGULAR'}
           title={todayInfo.title ?? ''}
           onCheckIn={onCheckIn}
         />
@@ -45,7 +44,6 @@ export function ScheduleAttendanceSection({
       return (
         <ScheduleActivatedSection
           isCheckedIn
-          runType={todayInfo.runType}
           title={todayInfo.title ?? ''}
           onCheckIn={() => {}}
         />
@@ -65,53 +63,23 @@ export function ScheduleAttendanceSection({
 }
 
 function ScheduleActivatedSection({
-  runType,
   title,
   onCheckIn,
   isCheckedIn,
 }: {
-  runType: 'REGULAR' | 'LIGHTNING';
   title: string;
   onCheckIn: () => void;
   isCheckedIn: boolean;
 }) {
-  const isLightningRun = runType === 'LIGHTNING';
-
   return (
-    <div
-      className={
-        isLightningRun ? styles.cardContainerLightning : styles.cardContainer
-      }
-    >
+    <div className={styles.cardContainer}>
       <h2 className={styles.title}>{title}</h2>
       <div className={styles.buttonWrapper}>
         <div className={styles.rippleContainer}>
-          <div
-            className={
-              isLightningRun
-                ? styles.rippleCircleOuterLightning
-                : styles.rippleCircleOuter
-            }
-          />
-          <div
-            className={
-              isLightningRun
-                ? styles.rippleCircleMiddleLightning
-                : styles.rippleCircleMiddle
-            }
-          />
-          <div
-            className={
-              isLightningRun ? styles.buttonOuterLightning : styles.buttonOuter
-            }
-          >
-            <button
-              className={
-                isLightningRun ? styles.buttonLightning : styles.button
-              }
-              type="button"
-              onClick={onCheckIn}
-            >
+          <div className={styles.rippleCircleOuter} />
+          <div className={styles.rippleCircleMiddle} />
+          <div className={styles.buttonOuter}>
+            <button className={styles.button} type="button" onClick={onCheckIn}>
               <div className={styles.buttonContent}>
                 <div className={styles.iconWrapper}>
                   {isCheckedIn ? (

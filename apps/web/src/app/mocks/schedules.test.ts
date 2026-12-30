@@ -18,19 +18,20 @@ import { resetScheduleMocks } from './state/schedules';
 const server = setupServer(...handlers);
 const api = 'https://mock-api.azitcrew.com/api/v1';
 const crew = '/crews/1/schedules';
+// 웹은 서버 전환 기간 동안 runType·distance·pace를 고정값으로 보내고, mock은 이 값을 무시한다.
 const input = {
   title: 'QA 일정',
-  runType: 'REGULAR',
+  runType: 'LIGHTNING',
   meetingAt: '2026-11-18 10:00:00',
   locationName: '반포 한강 공원',
   address: '서울 서초구 반포동',
   detailedLocation: '주차장 앞',
   latitude: 37.5078,
   longitude: 126.9947,
-  distance: 5,
-  pace: 4,
+  distance: 1,
+  pace: 1,
   maxParticipants: 5,
-  description: '함께 달려요',
+  description: '함께해요',
   supplies: ['물'],
 } satisfies components['schemas']['CreateScheduleRequest'];
 
@@ -91,9 +92,11 @@ describe('일정 mock의 HTTP 상태 전이', () => {
       expect.objectContaining({ scheduleId: 1 }),
       expect.objectContaining({ scheduleId: 4 }),
     ]);
-    expect(await result(`${crew}/4`)).toMatchObject({
+    const createdDetail = await result(`${crew}/4`);
+    for (const field of ['runType', 'distance', 'pace'])
+      expect(createdDetail).not.toHaveProperty(field);
+    expect(createdDetail).toMatchObject({
       title: input.title,
-      distance: 5,
       locationInfo: { placeName: input.locationName },
       participants: [expect.objectContaining({ memberId: 1, isCreator: true })],
     });
@@ -101,26 +104,20 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     const updated = {
       ...input,
       title: 'QA 수정',
-      runType: 'LIGHTNING',
       meetingAt: '2026-11-19 11:00:00',
-      distance: 7,
-      pace: 6,
       supplies: ['모자'],
     };
     expect((await send(`${crew}/4`, 'PUT', updated)).status).toBe(200);
     expect(await result(`${crew}?date=2026-11-18`)).toEqual([]);
     expect(await result(`${crew}/4`)).toMatchObject({
       title: 'QA 수정',
-      runType: 'LIGHTNING',
-      distance: 7,
-      pace: 6,
       supplies: ['모자'],
     });
     expect(
       await result(`${crew}/calendar?startDate=2026-11-18&endDate=2026-11-19`)
-    ).toEqual([{ date: '2026-11-19', hasRegular: false, hasLightning: true }]);
+    ).toEqual([{ date: '2026-11-19', hasSchedule: true }]);
     expect(await result('/members/me/schedules')).toContainEqual(
-      expect.objectContaining({ scheduleId: 4, title: 'QA 수정', distance: 7 })
+      expect.objectContaining({ scheduleId: 4, title: 'QA 수정' })
     );
 
     expect((await send(`${crew}/4`, 'DELETE')).status).toBe(200);
@@ -187,7 +184,7 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     );
   });
 
-  it('날짜 우선순위와 런 종류, 월, 범위 및 크루 조건을 실제로 적용한다', async () => {
+  it('날짜 우선순위와 월, 범위 및 크루 조건을 실제로 적용한다', async () => {
     expect(
       await result(
         `${crew}?date=2026-11-20&startDate=2026-11-16&endDate=2026-11-16&yearMonth=2026-12`
@@ -198,11 +195,10 @@ describe('일정 mock의 HTTP 상태 전이', () => {
         `${crew}?startDate=2026-11-16&endDate=2026-11-16&yearMonth=2026-12`
       )
     ).toEqual([expect.objectContaining({ scheduleId: 1 })]);
-    expect(await result(`${crew}?date=2026-11-20&runType=REGULAR`)).toEqual([]);
     expect(await result(`${crew}?yearMonth=2026-12`)).toEqual([]);
     expect(await result(`${crew}?startDate=2026-12-01`)).toHaveLength(2);
     expect(await result('/crews/2/schedules')).toEqual([
-      expect.objectContaining({ scheduleId: 3, title: '새벽 달리기' }),
+      expect.objectContaining({ scheduleId: 3, title: '새벽 모임' }),
     ]);
     await expectError(`${crew}/3`, 'GET', 'SCHEDULE_NOT_FOUND', undefined, 404);
     await expectError(
@@ -214,24 +210,17 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     );
   });
 
-  it('같은 날짜의 두 런을 달력 마커 하나에 합치고 시간순으로 정렬한다', async () => {
+  it('같은 날짜의 두 모임을 달력 마커 하나에 합치고 시간순으로 정렬한다', async () => {
     await send(crew, 'POST', { ...input, meetingAt: '2026-11-18 11:00:00' });
-    await send(crew, 'POST', {
-      ...input,
-      title: '더 이른 번개런',
-      runType: 'LIGHTNING',
-    });
+    await send(crew, 'POST', { ...input, title: '더 이른 모임' });
     expect(await result(`${crew}?date=2026-11-18`)).toEqual([
       expect.objectContaining({ scheduleId: 5 }),
       expect.objectContaining({ scheduleId: 4 }),
     ]);
+    const calendar = await result(`${crew}/calendar?yearMonth=2026-11`);
     expect(
-      await result(`${crew}/calendar?yearMonth=2026-11&runType=REGULAR`)
-    ).toContainEqual({
-      date: '2026-11-18',
-      hasRegular: true,
-      hasLightning: true,
-    });
+      calendar.filter((day: { date: string }) => day.date === '2026-11-18')
+    ).toEqual([{ date: '2026-11-18', hasSchedule: true }]);
   });
 
   it('과거·잘못된 입력·60분 미만 충돌은 거절하고 실패 후 기존 데이터를 보존한다', async () => {
@@ -260,30 +249,14 @@ describe('일정 mock의 HTTP 상태 전이', () => {
     });
     expect(await result(crew)).toHaveLength(3);
     await expectError(`${crew}?date=2026-02-30`, 'GET', 'INVALID_INPUT_VALUE');
-    await expectError(`${crew}?runType=OTHER`, 'GET', 'INVALID_INPUT_VALUE');
   });
 
-  it('타인 일정 변경과 일반 멤버의 정기런 생성을 거절하고 해당 크루에 번개런을 생성한다', async () => {
+  it('타인 일정 변경을 거절하고 일반 멤버도 해당 크루에 일정을 생성한다', async () => {
     await expectError(`${crew}/2`, 'PUT', 'FORBIDDEN_ERROR', input, 403);
     await expectError(`${crew}/2`, 'DELETE', 'FORBIDDEN_ERROR', undefined, 403);
-    await expectError(
-      '/crews/2/schedules',
-      'POST',
-      'ONLY_LEADER_CAN_CREATE_REGULAR_RUN',
-      input,
-      403
-    );
-    expect(
-      (
-        await send('/crews/2/schedules', 'POST', {
-          ...input,
-          runType: 'LIGHTNING',
-        })
-      ).status
-    ).toBe(200);
+    expect((await send('/crews/2/schedules', 'POST', input)).status).toBe(200);
     expect(await result('/crews/2/schedules/4')).toMatchObject({
       creatorRole: 'MEMBER',
-      runType: 'LIGHTNING',
       isMine: true,
     });
     await expectError(`${crew}/4`, 'GET', 'SCHEDULE_NOT_FOUND', undefined, 404);

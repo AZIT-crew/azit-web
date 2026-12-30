@@ -22,14 +22,14 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   args: {
     type: 'primary',
-    children: '정기런',
+    children: '크루장',
   },
 };
 
 export const Secondary: Story = {
   args: {
     type: 'secondary',
-    children: '번개런',
+    children: '크루원',
   },
 };
 

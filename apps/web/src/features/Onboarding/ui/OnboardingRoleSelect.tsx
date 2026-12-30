@@ -29,17 +29,17 @@ const ROLE_CONFIG = {
     bullets: [
       '초대 코드로 멤버 초대하기',
       '가입 승인하고 크루 관리하기',
-      '정기런·번개런 일정 만들기',
+      '모임 만들기',
     ],
     icon: <NewFlagIcon size={56} color="primary" />,
   },
   member: {
     chip: '크루원',
-    subtitle: '초대받은 크루에서 함께 달려요',
+    subtitle: '초대받은 크루에서 함께해요',
     bullets: [
       '초대 코드로 크루 가입하기',
       '크루장 승인 후 크루 활동 참여하기',
-      '번개런 일정 만들기',
+      '모임 만들기',
     ],
     icon: <NewUsersIcon size={56} color="primary" />,
   },

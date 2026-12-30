@@ -11,7 +11,7 @@ export const mockAttendanceRecords: AttendanceRecord[] = [
   {
     id: '1',
     date: '1월 21일',
-    title: 'Run Title Run Title Run',
+    title: '모임 이름 모임 이름',
     time: '19:30',
     location: '반포 한강 공원',
     status: 'attended',
@@ -19,7 +19,7 @@ export const mockAttendanceRecords: AttendanceRecord[] = [
   {
     id: '2',
     date: '1월 20일',
-    title: 'Run Title Run Title Run',
+    title: '모임 이름 모임 이름',
     time: '19:30',
     location: '반포 한강 공원',
     status: 'attended-alt',
@@ -27,7 +27,7 @@ export const mockAttendanceRecords: AttendanceRecord[] = [
   {
     id: '3',
     date: '1월 19일',
-    title: 'Run Title Run Title Run',
+    title: '모임 이름 모임 이름',
     time: '19:30',
     location: '반포 한강 공원',
     status: 'absent',

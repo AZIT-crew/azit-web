@@ -165,7 +165,7 @@ export function ScheduleLocationPage() {
             {...locationNameInputProps}
             readOnly={isRegistering}
             aria-label="집합 장소명"
-            placeholder="예) 여의나루역 러너스스테이션"
+            placeholder="예) 여의나루역 2번 출구"
           >
             <Input.Description
               right={`${locationName.length}/${MEETING_SPOT_MAX_LENGTH}자`}

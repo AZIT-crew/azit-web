@@ -6,7 +6,6 @@ import { useScheduleForm } from '@/widgets/ScheduleForm/model/useScheduleForm';
 import * as styles from '@/widgets/ScheduleForm/styles/ScheduleForm.css';
 import { ScheduleFormDateTimeSection } from '@/widgets/ScheduleForm/ui/ScheduleFormDateTimeSection';
 import { ScheduleFormDetailSection } from '@/widgets/ScheduleForm/ui/ScheduleFormDetailSection';
-import { ScheduleFormGoalSection } from '@/widgets/ScheduleForm/ui/ScheduleFormGoalSection';
 import { ScheduleFormLocationSection } from '@/widgets/ScheduleForm/ui/ScheduleFormLocationSection';
 import { ScheduleFormParticipantsSection } from '@/widgets/ScheduleForm/ui/ScheduleFormParticipantsSection';
 import { ScheduleFormTopSection } from '@/widgets/ScheduleForm/ui/ScheduleFormTopSection';
@@ -29,23 +28,12 @@ const minuteItems = Array.from({ length: 60 }, (_, i) => ({
   value: i,
 }));
 
-const paceMinItems = Array.from({ length: 20 }, (_, i) => ({
-  label: String(i + 1),
-  value: i + 1,
-}));
-
-const paceSecItems = [0, 10, 20, 30, 40, 50].map((s) => ({
-  label: String(s).padStart(2, '0'),
-  value: s,
-}));
-
 export interface ScheduleFormProps {
   formId: string;
   values: ScheduleFormValues;
   onValuesChange: (values: ScheduleFormValues) => void;
   onMapSearchClick?: () => void;
   onSubmit: (e: React.FormEvent) => void;
-  isLeader?: boolean;
 }
 
 export function ScheduleForm({
@@ -54,30 +42,18 @@ export function ScheduleForm({
   onValuesChange,
   onMapSearchClick,
   onSubmit,
-  isLeader = true,
 }: ScheduleFormProps) {
   const {
     isCalendarOpen,
     isTimePickerOpen,
-    isPacePickerOpen,
     handleCalendarOpen,
     handleCalendarClose,
     handleTimePickerClose,
-    openPacePicker,
-    handlePacePickerClose,
-    handlePaceConfirm,
-    pendingPaceMin,
-    setPendingPaceMin,
-    pendingPaceSec,
-    setPendingPaceSec,
     openSection,
     toggleDatetime,
     toggleLocation,
-    toggleGoal,
     toggleParticipants,
     toggleDetail,
-    hasDistanceError,
-    hasPaceError,
     hasParticipantsError,
     pendingAmPm,
     setPendingAmPm,
@@ -85,7 +61,6 @@ export function ScheduleForm({
     setPendingHour,
     pendingMinute,
     setPendingMinute,
-    handleRunTypeChange,
     handleTitleChange,
     addSupply,
     updateSupply,
@@ -94,13 +69,11 @@ export function ScheduleForm({
     handleTimeConfirm,
     handleDateChange,
     handleDescriptionChange,
-    handleDistanceChange,
     handleParticipantsChange,
     dateDisplay,
     timeDisplay,
     isDateTimeFilled,
     isLocationFilled,
-    isGoalFilled,
     isParticipantsFilled,
     isDetailFilled,
   } = useScheduleForm(values, onValuesChange);
@@ -113,10 +86,7 @@ export function ScheduleForm({
       autoComplete="off"
     >
       <ScheduleFormTopSection
-        isLeader={isLeader}
-        runType={values.runType}
         title={values.title}
-        onRunTypeChange={handleRunTypeChange}
         onTitleChange={handleTitleChange}
       />
 
@@ -140,20 +110,6 @@ export function ScheduleForm({
           open={openSection === 'location'}
           onToggle={toggleLocation}
           onMapSearchClick={onMapSearchClick}
-        />
-
-        <div className={styles.accordionDivider} />
-
-        <ScheduleFormGoalSection
-          distance={values.distance}
-          pace={values.pace}
-          hasDistanceError={hasDistanceError}
-          hasPaceError={hasPaceError}
-          isGoalFilled={isGoalFilled}
-          open={openSection === 'goal'}
-          onToggle={toggleGoal}
-          onDistanceChange={handleDistanceChange}
-          onPaceClick={openPacePicker}
         />
 
         <div className={styles.accordionDivider} />
@@ -193,39 +149,6 @@ export function ScheduleForm({
           value={values.date ? new Date(values.date + 'T00:00:00') : new Date()}
           onChange={handleDateChange}
         />
-      </BottomSheet>
-
-      <BottomSheet
-        isOpen={isPacePickerOpen}
-        onClose={handlePacePickerClose}
-        onOutsideClick={handlePacePickerClose}
-      >
-        <div className={styles.pacePickerRow}>
-          <div className={styles.pacePickerColumn}>
-            <WheelPicker
-              items={paceMinItems}
-              value={pendingPaceMin}
-              onChange={(v) => setPendingPaceMin(v as number)}
-            />
-          </div>
-          <div className={styles.pacePickerColumn}>
-            <WheelPicker
-              items={paceSecItems}
-              value={pendingPaceSec}
-              onChange={(v) => setPendingPaceSec(v as number)}
-            />
-          </div>
-        </div>
-        <div className={styles.timePickerFooter}>
-          <Button
-            type="button"
-            size="large"
-            state="active"
-            onClick={() => handlePaceConfirm(pendingPaceMin, pendingPaceSec)}
-          >
-            다음
-          </Button>
-        </div>
       </BottomSheet>
 
       <BottomSheet

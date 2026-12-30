@@ -5,7 +5,10 @@ import type { components } from '@/shared/api/apiTypes';
 import { MockApiError } from '../api';
 import { mockAttendances } from '../data/member';
 
-type Log = Required<components['schemas']['DailyAttendanceLog']>;
+type Log = Omit<
+  Required<components['schemas']['DailyAttendanceLog']>,
+  'runType'
+>;
 const records: { crewId: number; points: number; log: Log }[] = [
   ...mockAttendances.result.attendanceLogs.map((log) => ({
     crewId: 1,
@@ -18,8 +21,8 @@ const records: { crewId: number; points: number; log: Log }[] = [
     log: {
       ...mockAttendances.result.attendanceLogs[1],
       scheduleId: 13,
-      crewName: '새벽 달리기 모임',
-      title: '새벽 번개런',
+      crewName: '새벽 모임',
+      title: '새벽 모임',
       meetingAt: '2026-11-03T07:00:00',
     },
   },
@@ -55,20 +58,9 @@ export function getMockAttendanceLogs(query: URLSearchParams) {
   };
 }
 export function getMockAttendanceCalendar(query: URLSearchParams) {
-  const days = new Map<
-    string,
-    { date: string; hasRegular: boolean; hasLightning: boolean }
-  >();
-  for (const { log } of filtered(query)) {
-    const date = log.meetingAt.slice(0, 10);
-    const day = days.get(date) ?? {
-      date,
-      hasRegular: false,
-      hasLightning: false,
-    };
-    day.hasRegular ||= log.runType === 'REGULAR';
-    day.hasLightning ||= log.runType === 'LIGHTNING';
-    days.set(date, day);
-  }
-  return [...days.values()];
+  // 서버가 런 종류 구분 대신 hasSchedule만 내려주는 응답을 따른다.
+  const dates = new Set(
+    filtered(query).map(({ log }) => log.meetingAt.slice(0, 10))
+  );
+  return [...dates].map((date) => ({ date, hasSchedule: true }));
 }

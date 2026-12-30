@@ -1,6 +1,7 @@
 import type { RequiredDeep } from 'type-fest';
 
 import type { components, operations } from '@/shared/api/apiTypes';
+import type { ScheduleCalendarItem } from '@/shared/types/schedule';
 
 /** API 스키마 기준 Response 타입만 정의 */
 
@@ -16,18 +17,21 @@ export type OptionalTermsResponse =
   components['schemas']['OptionalTermsResponse'];
 export type UpdateOptionalTermsRequest =
   components['schemas']['UpdateOptionalTermsRequest'];
-export type CrewNotificationSetting =
-  components['schemas']['CrewNotificationSettingResponse'];
-export type UpdateCrewNotificationSettingRequest =
-  components['schemas']['UpdateCrewNotificationSettingRequest'];
+export type CrewNotificationSetting = Omit<
+  components['schemas']['CrewNotificationSettingResponse'],
+  'regularRunEnabled' | 'lightningRunEnabled'
+>;
+export type UpdateCrewNotificationSettingRequest = Pick<
+  components['schemas']['UpdateCrewNotificationSettingRequest'],
+  'allEnabled'
+>;
 export type CrewMemberListResponse =
   components['schemas']['CrewMemberListResponse'];
 export type CrewMemberDetailResponse = RequiredDeep<
   components['schemas']['CrewMemberDetailResponse']
 >;
 
-export type MyAttendanceCalendarResponse =
-  components['schemas']['MyAttendanceMonthlyListResponse'][];
+export type MyAttendanceCalendarResponse = ScheduleCalendarItem[];
 export type MyAttendanceCalendarRequest = NonNullable<
   operations['getMyAttendancesForCalendar']['parameters']['query']
 >;
