@@ -104,7 +104,7 @@ export function ScheduleLocationPage() {
         </div>
         <div className={styles.mainContainer}>
           <div
-            className={styles.searchWrapper}
+            className={styles.searchWrapper[view]}
             onClick={view === 'map' ? () => setView('search') : undefined}
           >
             <Input

@@ -1,5 +1,5 @@
 import { vars, typography } from '@azit/design-system';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 
 import { layoutStyles } from '@/shared/styles/layout.css';
 
@@ -12,12 +12,22 @@ export const mainContainer = style([
   },
 ]);
 
-export const searchWrapper = style({
+const searchWrapperBase = style({
   width: '100%',
   padding: '0 20px',
   boxSizing: 'border-box',
   height: 48,
   marginTop: 8,
+});
+
+// 지도 보기에서는 읽기 전용 검색창이 검색 화면으로 넘어가는 버튼 역할을 해요.
+export const searchWrapper = styleVariants({
+  search: [searchWrapperBase],
+  map: [searchWrapperBase, { cursor: 'pointer' }],
+});
+
+globalStyle(`${searchWrapper.map} input`, {
+  cursor: 'pointer',
 });
 
 export const searchInput = style({

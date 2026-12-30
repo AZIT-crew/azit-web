@@ -33,6 +33,7 @@ export const menuItem = style({
   height: '50px',
   overflow: 'hidden',
   position: 'relative',
+  cursor: 'pointer',
 });
 
 export const menuItemContent = style({

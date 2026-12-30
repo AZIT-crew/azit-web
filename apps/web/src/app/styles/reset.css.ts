@@ -48,12 +48,28 @@ globalStyle('html', {
 });
 
 /**
- * Reapply the pointer cursor for anchor tags
+ * 클릭할 수 있는 요소에 pointer cursor를 다시 적용해요.
+ * div에 onClick을 붙일 때는 role="button"을 함께 달면 여기서 cursor가 붙어요.
  */
-globalStyle('a, button', {
+globalStyle(
+  'a, button, [role="button"], label[for], summary, select, input[type="checkbox"], input[type="radio"]',
+  {
+    '@layer': {
+      [layers.reset]: {
+        cursor: 'pointer',
+      },
+    },
+  }
+);
+
+/**
+ * 비활성 버튼은 누를 수 없다는 걸 cursor로도 보여줘요.
+ * 컴포넌트가 직접 지정한 cursor(예: not-allowed)는 레이어 밖이라 그쪽이 우선해요.
+ */
+globalStyle('button:disabled, [role="button"][aria-disabled="true"]', {
   '@layer': {
     [layers.reset]: {
-      cursor: 'pointer',
+      cursor: 'default',
     },
   },
 });
