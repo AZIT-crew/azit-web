@@ -65,7 +65,7 @@ describe('크루 mock 상태와 조회 일관성', () => {
       content: [expect.objectContaining({ memberId: 1, role: 'LEADER' })],
     });
     expect((await send('/crews/invitation/' + code)).body.result).toMatchObject(
-      { crewId: 4, category: 'RUNNING', memberCount: 1 }
+      { crewId: 4, memberCount: 1 }
     );
     expect((await send('/crews/me')).body.result).toHaveLength(3);
     expect((await send('/crews', 'POST', createBody)).body.code).toBe(
@@ -354,7 +354,7 @@ describe('크루 mock 상태와 조회 일관성', () => {
           '/members/me/attendances/calendar?yearMonth=2026-11&crewId=2'
         )
       ).body.result
-    ).toEqual([{ date: '2026-11-03', hasRegular: false, hasLightning: true }]);
+    ).toEqual([{ date: '2026-11-03', hasSchedule: true }]);
     expect(
       (await send('/members/me/attendances?yearMonth=2026-11')).body.result
         .attendanceLogs

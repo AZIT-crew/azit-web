@@ -21,7 +21,6 @@ export const mockCrewInvitation = {
     crewImageUrl: '/icons/icon-crew-default.svg',
     description: '한강에서 함께해요!',
     memberCount: 2,
-    category: 'RUNNING',
   },
 } satisfies MockResponse<'get', '/api/v1/crews/invitation/{invitationCode}'>;
 

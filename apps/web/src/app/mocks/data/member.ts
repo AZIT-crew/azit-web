@@ -45,7 +45,6 @@ export const mockAttendances = {
         scheduleId: 10,
         crewName: '한강 크루',
         title: '주말 모임',
-        runType: 'REGULAR',
         meetingAt: '2026-11-01T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ATTENDED',
@@ -56,7 +55,6 @@ export const mockAttendances = {
         scheduleId: 11,
         crewName: '한강 크루',
         title: '저녁 모임',
-        runType: 'LIGHTNING',
         meetingAt: '2026-11-05T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ATTENDED',
@@ -67,7 +65,6 @@ export const mockAttendances = {
         scheduleId: 12,
         crewName: '한강 크루',
         title: '주말 모임',
-        runType: 'REGULAR',
         meetingAt: '2026-11-10T09:00:00',
         placeName: '반포 한강 공원',
         status: 'ABSENT',
@@ -77,16 +74,6 @@ export const mockAttendances = {
     ],
   },
 } satisfies MockResponse<'get', '/api/v1/members/me/attendances'>;
-
-export const mockAttendanceCalendar = {
-  code: 'SUCCESS',
-  message: '요청에 성공했습니다.',
-  result: mockAttendances.result.attendanceLogs.map((log) => ({
-    date: log.meetingAt.slice(0, 10),
-    hasRegular: log.runType === 'REGULAR',
-    hasLightning: log.runType === 'LIGHTNING',
-  })),
-} satisfies MockResponse<'get', '/api/v1/members/me/attendances/calendar'>;
 
 export const mockProviders = {
   code: 'SUCCESS',

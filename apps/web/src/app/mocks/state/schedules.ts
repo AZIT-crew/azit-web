@@ -90,11 +90,8 @@ function listItem(record: MockScheduleRecord) {
   return {
     scheduleId: detail.scheduleId,
     title: detail.title,
-    runType: detail.runType,
     meetingAt: detail.meetingAt,
     placeName: detail.locationInfo.placeName,
-    distance: detail.distance,
-    pace: detail.pace,
     maxParticipants: detail.maxParticipants,
     currentParticipants: detail.currentParticipants,
     isMine: detail.isMine,
@@ -133,9 +130,6 @@ export function getMockScheduleList(crewId: number, query: URLSearchParams) {
   const start = query.get('startDate');
   const end = query.get('endDate');
   const yearMonth = query.get('yearMonth') || dayjs().format('YYYY-MM');
-  const runType = query.get('runType');
-  if (runType && runType !== 'REGULAR' && runType !== 'LIGHTNING')
-    fail('INVALID_INPUT_VALUE', '런 종류가 올바르지 않습니다.');
   // API 문서의 우선순위: date > startDate/endDate > yearMonth > 현재 월
   let matchesDate: (value: string) => boolean;
   if (date) {
@@ -156,8 +150,7 @@ export function getMockScheduleList(crewId: number, query: URLSearchParams) {
     .filter(
       (item) =>
         item.crewId === crewId &&
-        matchesDate(dayjs(item.detail.meetingAt).format('YYYY-MM-DD')) &&
-        (!runType || item.detail.runType === runType)
+        matchesDate(dayjs(item.detail.meetingAt).format('YYYY-MM-DD'))
     )
     .map(listItem);
 }
@@ -167,24 +160,14 @@ export function getMockScheduleCalendar(
   query: URLSearchParams
 ) {
   const calendarQuery = new URLSearchParams(query);
-  calendarQuery.delete('runType');
   calendarQuery.delete('date');
-  const days = new Map<
-    string,
-    { date: string; hasRegular: boolean; hasLightning: boolean }
-  >();
-  for (const item of getMockScheduleList(crewId, calendarQuery)) {
-    const date = dayjs(item.meetingAt).format('YYYY-MM-DD');
-    const day = days.get(date) ?? {
-      date,
-      hasRegular: false,
-      hasLightning: false,
-    };
-    day.hasRegular ||= item.runType === 'REGULAR';
-    day.hasLightning ||= item.runType === 'LIGHTNING';
-    days.set(date, day);
-  }
-  return [...days.values()];
+  // 서버가 런 종류 구분 대신 hasSchedule만 내려주는 응답을 따른다.
+  const dates = new Set(
+    getMockScheduleList(crewId, calendarQuery).map((item) =>
+      dayjs(item.meetingAt).format('YYYY-MM-DD')
+    )
+  );
+  return [...dates].map((date) => ({ date, hasSchedule: true }));
 }
 
 export function getMockScheduleDetail(crewId: number, scheduleId: number) {
@@ -241,7 +224,6 @@ export function getMockCheckInStatus(): components['schemas']['CheckInStatusResp
       todayScheduleInfo: {
         scheduleId: detail.scheduleId,
         title: detail.title,
-        runType: detail.runType,
         latitude: detail.locationInfo.latitude,
         longitude: detail.locationInfo.longitude,
         isCheckedIn: detail.isCheckedIn,
@@ -268,23 +250,18 @@ export function getMockCheckInStatus(): components['schemas']['CheckInStatusResp
 
 const commonFields = {
   title: z.string().trim().min(1).max(15),
-  runType: z.enum(['REGULAR', 'LIGHTNING']),
   meetingAt: z.string().min(1),
   locationName: z.string().trim().min(1),
   address: z.string().trim().min(1),
   detailedLocation: meetingSpotSchema,
   latitude: z.number().finite().min(-90).max(90),
   longitude: z.number().finite().min(-180).max(180),
-  distance: z.number().int().min(1).max(999),
-  pace: z.number().min(1).max(99),
   maxParticipants: z.number().int().min(1).max(999),
   description: z.string().trim().min(1),
   supplies: z.array(z.string().trim().min(1).max(15)).max(5).optional(),
 };
 const createSchema = z.object(commonFields);
 const updateSchema = createSchema.extend({
-  distance: commonFields.distance.optional(),
-  pace: commonFields.pace.optional(),
   maxParticipants: commonFields.maxParticipants.optional(),
   description: z.string().optional(),
 });
@@ -306,24 +283,15 @@ function checkInterval(meetingAt: string, excludedId?: number) {
 
 function validateMeeting(
   crewId: number,
-  body: CreateRequest | UpdateRequest,
+  body: Pick<CreateRequest | UpdateRequest, 'meetingAt'>,
   original?: MockScheduleDetail
 ) {
-  const crew = member(crewId);
+  member(crewId);
   if (
     !dayjs(body.meetingAt).isValid() ||
     dayjs(body.meetingAt).valueOf() < Date.now()
   )
     fail('INVALID_SCHEDULE_TIME', '이미 지난 시간은 설정할 수 없습니다.');
-  if (
-    (body.runType === 'REGULAR' || original?.runType === 'REGULAR') &&
-    crew.memberRole !== 'LEADER'
-  )
-    fail(
-      'ONLY_LEADER_CAN_CREATE_REGULAR_RUN',
-      '정기런은 리더만 등록하거나 수정할 수 있습니다.',
-      403
-    );
   checkInterval(body.meetingAt, original?.scheduleId);
 }
 
@@ -348,7 +316,6 @@ export function createMockSchedule(crewId: number, body: CreateRequest) {
   const detail: MockScheduleDetail = {
     scheduleId: nextId++,
     title: input.title,
-    runType: input.runType,
     meetingAt: dayjs(input.meetingAt).format('YYYY-MM-DDTHH:mm:ss'),
     locationInfo: {
       placeName: input.locationName,
@@ -358,8 +325,6 @@ export function createMockSchedule(crewId: number, body: CreateRequest) {
       longitude: input.longitude,
     },
     description: input.description,
-    distance: input.distance,
-    pace: input.pace,
     maxParticipants: input.maxParticipants,
     supplies: input.supplies ?? [],
     creatorId: currentMemberId,
@@ -410,7 +375,6 @@ export function updateMockSchedule(
     fail('EXCEEDED_MAX_PARTICIPANTS', '참여 인원보다 정원을 줄일 수 없습니다.');
   Object.assign(record.detail, {
     title: input.title,
-    runType: input.runType,
     meetingAt: dayjs(input.meetingAt).format('YYYY-MM-DDTHH:mm:ss'),
     locationInfo: {
       placeName: input.locationName,
@@ -419,8 +383,6 @@ export function updateMockSchedule(
       latitude: input.latitude,
       longitude: input.longitude,
     },
-    distance: input.distance ?? record.detail.distance,
-    pace: input.pace ?? record.detail.pace,
     maxParticipants: input.maxParticipants ?? record.detail.maxParticipants,
     description: input.description ?? record.detail.description,
     supplies: input.supplies ?? [],
