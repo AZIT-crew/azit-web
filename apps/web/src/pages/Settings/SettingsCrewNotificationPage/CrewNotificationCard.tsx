@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 
 import type { CrewNotificationSetting } from '@/entities/User/model';
-import { isScheduleNotificationEnabled } from '@/entities/User/model/scheduleNotification';
 import { useCrewNotificationSetting } from '@/entities/User/model/useCrewNotificationSetting';
 
 import * as styles from './CrewNotificationCard.css';
@@ -63,8 +62,6 @@ export function CrewNotificationCard({
   const updateSetting = (patch: Parameters<typeof update>[0]) => {
     if (!disabled) update(patch);
   };
-  const isScheduleEnabled = isScheduleNotificationEnabled(crew);
-
   return (
     <section className={styles.card} aria-label={crew.crewName}>
       <div className={styles.row}>
@@ -80,7 +77,7 @@ export function CrewNotificationCard({
           </div>
         </div>
         <ToggleSwitch
-          checked={isScheduleEnabled}
+          checked={crew.allEnabled}
           label={`${crew.crewName} 모임 알림`}
           onChange={(enabled) => updateSetting({ allEnabled: enabled })}
           disabled={disabled || isPending}
