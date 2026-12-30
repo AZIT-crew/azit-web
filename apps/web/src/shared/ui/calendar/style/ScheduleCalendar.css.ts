@@ -128,7 +128,7 @@ globalStyle('.react-calendar__month-view__weekdays__weekday > abbr', {
 });
 
 globalStyle('abbr', {
-  fontWeight: 'var(--font-weight-regular)',
+  fontWeight: vars.typography.body.b2.fontWeight,
   textDecoration: 'none',
   position: 'sticky',
   fontSize: '16px',

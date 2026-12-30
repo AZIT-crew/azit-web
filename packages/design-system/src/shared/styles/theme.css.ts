@@ -67,7 +67,7 @@ export const vars = createGlobalTheme(':root', {
       },
       b2_medium: {
         fontSize: '16px',
-        fontWeight: '00',
+        fontWeight: '500',
         lineHeight: '1.4',
         letterSpacing: '0',
       },
