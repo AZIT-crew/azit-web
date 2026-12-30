@@ -106,9 +106,16 @@ function ScheduleCrewContent({
     const monthly = monthlyLayerRef.current;
     if (!wrapper || !weekly || !monthly) return;
 
+    // scrollHeight는 정수로 반올림돼 실제 높이(예: 73.19px)보다 작아질 수 있다.
+    // wrapper가 overflow: hidden이라 그만큼 선택 날짜 테두리 아래가 잘리므로 올림한다.
+    const getLayerHeight = (layer: HTMLElement) =>
+      Math.ceil(
+        Math.max(layer.getBoundingClientRect().height, layer.scrollHeight)
+      );
+
     const measure = () => {
-      const weeklyHeight = weekly.scrollHeight;
-      const monthlyHeight = monthly.scrollHeight;
+      const weeklyHeight = getLayerHeight(weekly);
+      const monthlyHeight = getLayerHeight(monthly);
       if (!weeklyHeight || !monthlyHeight) return;
       cancelAnimationFrame(rafId.current);
       collapsedH.current = weeklyHeight;
