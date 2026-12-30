@@ -3,8 +3,10 @@ import type { RequiredDeep } from 'type-fest';
 import type { components, operations } from '@/shared/api/apiTypes';
 import type { ScheduleCalendarItem } from '@/shared/types/schedule';
 
-export type CrewScheduleListResponse =
-  components['schemas']['CrewScheduleListResponse'];
+export type CrewScheduleListResponse = Omit<
+  components['schemas']['CrewScheduleListResponse'],
+  'runType' | 'distance' | 'pace'
+>;
 export type CrewScheduleListRequest = NonNullable<
   operations['getCrewSchedules']['parameters']['query']
 >;
@@ -33,6 +35,12 @@ export type ScheduleParticipantsRequest =
 
 export type ScheduleCheckInRequest = components['schemas']['CheckInRequest'];
 
-export type ScheduleCheckInStatusResponse = RequiredDeep<
+type CheckInStatus = RequiredDeep<
   components['schemas']['CheckInStatusResponse']
 >;
+export type ScheduleCheckInStatusResponse = Omit<
+  CheckInStatus,
+  'todayScheduleInfo'
+> & {
+  todayScheduleInfo: Omit<CheckInStatus['todayScheduleInfo'], 'runType'>;
+};
